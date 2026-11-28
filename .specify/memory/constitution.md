@@ -62,8 +62,11 @@ All monetary values are integers of US cents, everywhere inside the service boun
   converted to integer cents by exact decimal parsing — `BigDecimal` or string decomposition,
   never `to_f`. A value that is not exactly representable in whole cents is rejected as invalid
   input, never rounded to fit.
-- Totals are summed as integers. Balances are stored as `balance_cents` INTEGER and compared as
-  integers.
+- Totals are summed as integers. Balances are stored in an integer column — never a decimal,
+  numeric-with-scale, or floating-point column — and compared as integers. The column's width is
+  a capacity decision set by the specification: `docs/challenge.md` writes `INTEGER`, and the
+  specification may widen it where overflow would otherwise be reachable. Integer-ness is not
+  negotiable; width is.
 - Tests MUST include an amount whose binary floating-point representation is inexact, proving by
   execution that no float path exists.
 
@@ -82,17 +85,20 @@ on the database, never on anything an instance remembers.
   debit, every payee credit, and every `payments` row commit together or not at all.
 - No partial success. A request that is denied leaves no trace in `payments` and no balance
   changed. There is no state in which some payments of a request exist and others do not.
-- Concurrent requests for the same payer are serialized by a pessimistic lock on that payer's
-  `firms` row, taken as the transaction's first statement, before the balance is read. A balance
-  MUST NOT be able to go negative under any interleaving.
+- Concurrent requests are serialized by pessimistic locks on `firms` rows, acquired in a single
+  statement that is the transaction's first, before any balance is read. That statement locks
+  every firm the request touches — the payer and every payee — in one order that every
+  transaction follows, so no two requests can form a lock cycle. A balance MUST NOT be able to go
+  negative under any interleaving, and no interleaving may deadlock.
 - Unknown is an outcome, not an exception. When a transaction's result is genuinely
   indeterminate — commit-time timeout, lost connection, ambiguous driver error — the service
   MUST NOT answer 201 or 422. It returns an explicit unknown-result response and records an
   explicit unknown-result event identifying the request, so that the true outcome is established
   by reconciliation against the database rather than guessed by either side.
 - Concurrency MUST be verified by execution: the suite includes tests that drive overlapping
-  requests against the same payer through real PostgreSQL and assert that no money is created,
-  destroyed, or double-spent.
+  requests — including requests that share a payer, and requests in which two firms pay each
+  other — through real PostgreSQL and assert that no money is created, destroyed, or
+  double-spent, and that no interleaving deadlocks.
 
 Rationale: every failure mode worth fearing in this system is a concurrency or partial-write
 failure, and the only shared truth between instances is the database.
@@ -134,8 +140,8 @@ requirement per Principle II. The web framework and the persistence library are 
 left to `/speckit-plan` and are not fixed by this constitution.
 
 **Database.** PostgreSQL. The schema is the two tables described in `docs/challenge.md` — `firms`
-and `payments` — extended only as this constitution or the specification requires. Schema changes
-ship as migrations, never as hand-edited databases.
+and `payments` — extended or widened only as this constitution or the specification requires.
+Schema changes ship as migrations, never as hand-edited databases.
 
 **Transaction boundaries.** The HTTP layer opens no transaction and makes no business decision.
 Exactly one transaction is opened per request, in the application service layer, and its boundary
@@ -204,4 +210,4 @@ change.
 in this repository. It elaborates this constitution and MUST NOT contradict it; where they
 disagree, this file governs and `CLAUDE.md` is corrected.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 1.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
