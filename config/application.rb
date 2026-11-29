@@ -16,6 +16,17 @@ module FirmPayments
     config.load_defaults 8.1
 
     # Only loads a smaller set of middleware suitable for API only apps.
+    # This is also what keeps every body parser and decompressor out of the
+    # assembled stack: asserted against the real stack by
+    # spec/requests/middleware_stack_spec.rb, not taken from this comment.
     config.api_only = true
+
+    # research.md §2. Parameter parsing in Rails is lazy — it happens when
+    # `params` is first touched — so emptying the registry removes the
+    # possibility rather than merely the habit. FR-009b forbids any caller input
+    # from producing a 500, and a framework parser that raises where the
+    # application does not rescue is exactly how that guarantee is lost, so the
+    # parser is removed rather than wrapped. The controller never calls `params`.
+    ActionDispatch::Request.parameter_parsers = {}
   end
 end

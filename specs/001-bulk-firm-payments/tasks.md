@@ -91,12 +91,12 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
   Observe it fail and report the failure output before T010 begins
 - [X] T010 Correct the pins in `.devcontainer/compose.yaml`, `.devcontainer/devcontainer.json` and
   `Gemfile` until T009 is green, and report the three versions the run actually printed
-- [ ] T011 [TEST] Write `spec/requests/middleware_stack_spec.rb` asserting against the **real**
+- [X] T011 [TEST] Write `spec/requests/middleware_stack_spec.rb` asserting against the **real**
   assembled stack (`Rails.application.middleware`) that it contains no body parser and no
   decompressor above the application, and that `ActionDispatch::Request.parameter_parsers` is `{}`
   — execution obligation 3 of plan.md, which may not be argued from configuration intent. Observe
   it fail and report the failure output before T012 begins
-- [ ] T012 Configure `config/application.rb`: `config.api_only = true`, set
+- [X] T012 Configure `config/application.rb`: `config.api_only = true`, set
   `ActionDispatch::Request.parameter_parsers = {}`, and remove any body parser or decompressor from
   the stack (research.md §2)
 - [ ] T013 [TEST] Write `spec/integration/firms_schema_spec.rb` asserting that two firms whose
