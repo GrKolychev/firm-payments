@@ -72,14 +72,14 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
   (research.md §11). Never `[P]`: this is the harness every later task runs through
 - [X] T006 Configure `config/database.yml` for the development and test databases against the
   compose PostgreSQL service, reading the connection from the environment
-- [ ] T007 [TEST] Write `spec/integration/lock_timeout_spec.rb` asserting that on the connection
+- [X] T007 [TEST] Write `spec/integration/lock_timeout_spec.rb` asserting that on the connection
   the application itself checks out, `SHOW lock_timeout` returns `2s` and `SHOW statement_timeout`
   returns `5s` — asserted on that connection and not on a session the example configured for
   itself, because a value set anywhere else proves nothing about the money path. The example needs
   only the connection T006 configures, so it is red here for exactly one reason: the two settings
   are absent (research.md §9, FR-018b). Observe it fail and report the failure output before T008
   begins
-- [ ] T008 Set `lock_timeout` to 2s and `statement_timeout` to 5s on the application's database
+- [X] T008 Set `lock_timeout` to 2s and `statement_timeout` to 5s on the application's database
   connection in `config/database.yml`, and record both values in research.md §9 beside the
   `PG::QueryCanceled` row they make reachable — a lock wait that is bounded is what turns an
   indefinite block into an error the classifier can answer `503` to (FR-018b). What those values

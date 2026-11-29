@@ -10,6 +10,13 @@ default: &default
   username: <%= ENV.fetch("DATABASE_USER") %>
   password: <%= ENV.fetch("DATABASE_PASSWORD") %>
 
+  # Set on every connection the application checks out (FR-018b, research.md §9).
+  # A bounded lock wait is what turns an indefinite block into a PG::QueryCanceled
+  # the outcome classifier can answer 503 to, rather than a thread parked forever.
+  variables:
+    lock_timeout: 2s
+    statement_timeout: 5s
+
 development:
   <<: *default
   database: firm_payments_development

@@ -406,6 +406,14 @@ before the commit is issued it is 503, during the commit it is 500. The specific
 "the commit times out" as a 500 case but does not name a statement timeout earlier in the
 transaction; the flag answers both by the same rule.
 
+**The values, set in `config/database.yml` on every connection the application checks out**
+(T008): `lock_timeout = 2s`, `statement_timeout = 5s`. These are what make the
+`PG::QueryCanceled` row above reachable at all — with both at PostgreSQL's default of `0` a
+thread waiting on the payer's row lock waits forever, and the 503 branch is dead code. A bounded
+wait is therefore not a tuning choice but the precondition for FR-018b being answerable. What the
+two values buy is asserted by T086, where the endpoint and the classifier exist; T007 asserts only
+that they are in force on the application's own connection.
+
 ---
 
 ## 10. The indeterminate-outcome marker, logging and counters
