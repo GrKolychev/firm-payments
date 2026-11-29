@@ -141,11 +141,11 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
   database (research.md §10). Observe it fail and report the failure output before T022 begins
 - [X] T022 Implement `app/observability/structured_log.rb` emitting JSON lines to the Rails logger,
   with no database dependency (FR-018a)
-- [ ] T023 [TEST] Write `spec/unit/counters_spec.rb` asserting a per-reason counter advances when a
+- [X] T023 [TEST] Write `spec/unit/counters_spec.rb` asserting a per-reason counter advances when a
   reason is recorded, that counters are write-only, and that no counter is read while deciding
   anything — Principle V permits them only on those terms (research.md §10). Observe it fail and
   report the failure output before T024 begins
-- [ ] T024 Implement `app/observability/counters.rb` as an in-process, decision-free counter registry
+- [X] T024 Implement `app/observability/counters.rb` as an in-process, decision-free counter registry
 
 **Checkpoint**: the application boots in the container, the schema exists and refuses what it must,
 every response carries a correlation id, and the log and counters are assertable.
