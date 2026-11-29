@@ -20,7 +20,7 @@ alternate — a story's tests are deliberately *not* collected into one block fo
 - **[TEST]**: a failing test to be written and observed red first
 - **[P]**: may run in parallel — used sparingly. A task is marked `[P]` only when it touches files
   no other *incomplete* task touches. The RSpec harness, the migrations and everything on the
-  transaction path are never `[P]`, so almost nothing qualifies: there are two `[P]` tasks in 96.
+  transaction path are never `[P]`, so almost nothing qualifies: there are two `[P]` tasks in 97.
 - **[Story]**: US1–US5, on user-story phases only
 
 ## Path conventions
@@ -72,18 +72,19 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
   (research.md §11). Never `[P]`: this is the harness every later task runs through
 - [ ] T006 Configure `config/database.yml` for the development and test databases against the
   compose PostgreSQL service, reading the connection from the environment
-- [ ] T007 [TEST] Write `spec/integration/lock_timeout_spec.rb` holding a firm's row in one
-  transaction, issuing a second overlapping request, and asserting that the second is answered
-  `503` with the retry-is-safe log line rather than waiting indefinitely, and that the branch taken
-  in `app/services/outcome_classifier.rb` is the `PG::QueryCanceled` one (research.md §9). **Note
-  the ordering**: this example asserts against the endpoint and the classifier, neither of which
-  exists until T044 and T083, so it is red here for that reason as much as for the missing
-  timeouts. Write it and observe it red here, then re-run it at the end of US5 — after T083 builds
-  the classifier — and report both runs. Report the failure output before T008 begins
+- [ ] T007 [TEST] Write `spec/integration/lock_timeout_spec.rb` asserting that on the connection
+  the application itself checks out, `SHOW lock_timeout` returns `2s` and `SHOW statement_timeout`
+  returns `5s` — asserted on that connection and not on a session the example configured for
+  itself, because a value set anywhere else proves nothing about the money path. The example needs
+  only the connection T006 configures, so it is red here for exactly one reason: the two settings
+  are absent (research.md §9, FR-018b). Observe it fail and report the failure output before T008
+  begins
 - [ ] T008 Set `lock_timeout` to 2s and `statement_timeout` to 5s on the application's database
   connection in `config/database.yml`, and record both values in research.md §9 beside the
   `PG::QueryCanceled` row they make reachable — a lock wait that is bounded is what turns an
-  indefinite block into an error the classifier can answer `503` to (FR-018b)
+  indefinite block into an error the classifier can answer `503` to (FR-018b). What those values
+  buy — a bounded wait answered `503` through the `PG::QueryCanceled` branch rather than a thread
+  parked forever — is asserted by T086, where the endpoint and the classifier exist
 - [ ] T009 [TEST] Write `spec/unit/environment_spec.rb` asserting by execution that the running
   Ruby is 4.0.10, `Rails.version` is 8.1.4.1, and `SELECT version()` reports PostgreSQL 18 —
   Principle VI does not accept a version taken on trust (research.md §1, quickstart.md Setup).
@@ -448,7 +449,7 @@ and that no balance and no payment record changed (quickstart.md scenarios 5, 5a
   carrying 500 non-BMP code points — every field at its stated limit, roughly 6.1 MB once escaped —
   and asserting `413` from `app/middleware/raw_body_gate.rb`, returned **before any field validation
   runs** and without the body being read to its end. The three limits are independent, and this is
-  where that shows: FR-002c's ~2.2 MB estimate assumed four bytes per character, while a non-BMP
+  where that shows: FR-002c's ~2 MB figure is what four bytes per character yields, while a non-BMP
   code point written as a surrogate escape pair costs twelve, so a request at all three limits at
   once is well past the 4 MiB gate (FR-002a, FR-009d, FR-009e, FR-013b). Observe it fail and report
   the failure output before T081 begins
@@ -487,10 +488,14 @@ carry the marker with no database write having been needed (quickstart.md scenar
 - [ ] T085 [US5] Implement the indeterminate-outcome marker in
   `app/services/bulk_payment_service.rb` through `app/observability/structured_log.rb` and
   `app/observability/counters.rb` only
-- [ ] T086 [TEST] [US5] Write `spec/integration/safe_retry_spec.rb` forcing a failure that definitely
-  wrote nothing — no connection obtainable, and a definite rollback — and asserting `503` rather
-  than `500`, with a log line saying a retry is safe (US5 scenario 4, FR-018b). Observe it fail and
-  report the failure output before T087 begins
+- [ ] T086 [TEST] [US5] Write `spec/integration/safe_retry_spec.rb` forcing a failure that
+  definitely wrote nothing — no connection obtainable, a definite rollback, and a firm's row held
+  under `FOR UPDATE` by another transaction for longer than the `lock_timeout` T008 set — and
+  asserting `503` rather than `500` in each case, with a log line saying a retry is safe. For the
+  held-row case, assert additionally that the request is answered rather than waiting indefinitely
+  and that the branch taken in `app/services/outcome_classifier.rb` is the `PG::QueryCanceled` one
+  (US5 scenario 4, FR-018b, research.md §9). Observe it fail and report the failure output before
+  T087 begins
 - [ ] T087 [US5] Implement the `503` path in `app/controllers/bulk_payments_controller.rb` and its
   log line
 - [ ] T088 [TEST] [US5] Write `spec/integration/batch_atomicity_spec.rb` asserting that after an
@@ -531,8 +536,11 @@ published contract against what the implementation was observed to return.
     body ceiling (FR-009e) — stating that these four are **independent** of one another, that
     satisfying one is no guarantee of satisfying another, and in particular that a request sitting
     at the body ceiling, the payment limit and the description limit all at once is refused by the
-    size gate with `413` before any field is looked at, because FR-002c's ~2.2 MB estimate assumed
-    four bytes per character and an escaped non-BMP code point costs twelve (T080);
+    size gate with `413` before any field is looked at, because FR-002c's ~2 MB figure is what four
+    bytes per character yields while an escaped non-BMP code point costs twelve (T080). State what
+    FR-002c now requires stated: that a request at the field limits occupies anywhere from about
+    2 MB to roughly 6.1 MB depending on how its code points are encoded, and that the 4 MiB ceiling
+    is set independently of those limits rather than derived from them;
   - **every declared gap**: the Out of Scope list of spec.md — idempotency and duplicate-submission
     handling (a retry after an unknown outcome may pay twice), authentication and authorisation,
     firm creation and any money movement other than firm-to-firm bulk payment, reversal and
@@ -562,6 +570,13 @@ published contract against what the implementation was observed to return.
   corpus (T027 and T078), PostgreSQL lock-acquisition order (T052), the absence of a parser or
   decompressor in the assembled stack (T011), and case-insensitive identifier handling end to end
   (T013, T035, T058)
+- [ ] T097 Place the unedited LLM session logs under `docs/ai-logs/`, one file per session, verbatim
+  — not summarized, not cleaned, not reordered, nothing elided — and add a line to `README.md`
+  naming the directory and saying what it holds. `docs/challenge.md` asks for the raw back-and-forth
+  as a deliverable and the constitution's "AI conversation logs" clause makes retaining it verbatim
+  a project obligation, so leaving it unrecorded is the silence Principle III treats as a defect.
+  This is not a Principle II addition: the requirement is stated, in `docs/challenge.md` and the
+  constitution rather than in spec.md
 
 ---
 
@@ -580,8 +595,9 @@ published contract against what the implementation was observed to return.
 - **US4 (T060–T081)**: depends on US1 for the endpoint, and on US2 for the shape of a denial.
 - **US5 (T082–T091)**: depends on US1 for a transaction to fail inside, and on US4 for the
   correlation-id coverage it completes.
-- **Polish (T092–T096)**: T094 and T095 depend on every story; T092 and T093 depend only on the
-  schema and the log existing.
+- **Polish (T092–T097)**: T094 and T095 depend on every story; T092 and T093 depend only on the
+  schema and the log existing; T097 depends on no code at all and sits here only because the
+  session logs are complete when the work is.
 
 The stories are **not** independent of one another here, and this plan does not pretend they are.
 This is one endpoint deciding one document: US2's denial is a branch of US1's transaction, and US3
@@ -622,7 +638,8 @@ and it is the whole value of the feature on its own.
 5. T060–T081 — **US4**: every refusal is the status the contract names. Stop and run scenarios 5,
    5a, 5b, 6, 7 and 8.
 6. T082–T091 — **US5**: an unknown outcome says so. Stop and run scenario 10.
-7. T092–T096 — the README, the log assertion, the contract reconciliation, the full suite.
+7. T092–T097 — the README, the log assertion, the contract reconciliation, the full suite, the
+   session logs.
 
 ### Notes
 

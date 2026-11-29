@@ -502,10 +502,17 @@ database is internally consistent either way.
   FR-019a applies with equal force here: a value a caller controls that reaches a log unescaped
   lets that caller forge log entries. Descriptions are not part of any log line this platform
   emits.
-- **FR-002c**: The maximum request body the platform will admit follows from FR-002a and
-  FR-013b: 1,000 payments each carrying at most 500 characters, which at four bytes per
-  character bounds the descriptions at about 2 MB. No separate body-size limit is specified;
-  this bound MUST be stated in the README as a caller-observable constraint (FR-020).
+- **FR-002c**: The field limits of FR-002a and FR-013b bound how much description text one request
+  may carry: 1,000 payments each holding at most 500 code points. How many bytes that occupies on
+  the wire depends on how the code points are encoded — about 2 MB at four bytes each, and roughly
+  6.1 MB where each arrives as an escaped surrogate pair at twelve bytes — so these limits yield a
+  range and not a ceiling. The ceiling is set separately by FR-009e, independently of these limits,
+  and a body above it is refused whatever the field limits would otherwise admit. Both facts MUST
+  be stated in the README as caller-observable constraints (FR-020). *(Amended 2026-11-30: this
+  requirement previously gave the ~2 MB figure as the maximum body the platform would admit and
+  stated that no separate body-size limit was specified. Both were wrong — four bytes per character
+  is the cheapest encoding and so a lower bound on a maximal request, not a maximum, and FR-009e
+  does specify a separate ceiling. See FR-009e for the consequence.)*
 - **FR-003**: The platform MUST reject a request whose amount is not a positive value with at
   most two decimal places, and MUST NOT round, truncate or otherwise adjust an amount to make it
   acceptable.
@@ -623,10 +630,22 @@ database is internally consistent either way.
     body to its end, so that an oversized body costs the platform no more than its first bytes.
   None of these changes a balance or records a payment, and each carries the correlation id of
   FR-019.
-- **FR-009e**: The admissible body size MUST exceed the largest request FR-002c admits, so that
-  no request the platform would otherwise accept is refused by the size gate. The limit is 4 MiB.
-  *(The exact figure is derived, not stated by the operator: it is the next round value above the
-  roughly 2.2 MB a maximal request occupies. Change it if a different ceiling is wanted.)*
+- **FR-009e**: The admissible body size is 4 MiB. A body above it MUST be refused with 413 under
+  FR-009d, before any field is examined and without the body being read to its end. This ceiling
+  is **independent** of the field limits: it is not derived from them and it does not accommodate
+  their worst case. A request satisfying FR-002a, FR-004b and FR-013b simultaneously is therefore
+  not admissible by that fact alone — 1,000 payments each carrying 500 non-BMP code points occupies
+  roughly 6.1 MB, because a code point written as an escaped surrogate pair costs twelve bytes and
+  not the four FR-002c assumed. Such a request is refused by the size gate, and that is the
+  intended behaviour rather than a defect: satisfying one limit is no guarantee of satisfying
+  another. FR-020 requires the four limits stated in the README as independent constraints, and
+  this case MUST be asserted by a test rather than reasoned about.
+  *(Amended 2026-11-30: this requirement previously guaranteed that no request the platform would
+  otherwise accept is refused by the size gate. That guarantee was false — it rested on FR-002c's
+  four-bytes-per-character estimate — and is replaced by the independence stated above.)*
+  *(The exact figure is derived, not stated by the operator. Change it if a different ceiling is
+  wanted; raising it above about 6.2 MB would make every request at the field limits admissible,
+  which the operator has not asked for.)*
 - **FR-010**: The platform MUST answer 422 DENIED, and MUST change no balance and record no
   payment, when a request is in accordance with the contract but a business rule denies it. The
   reasons are exactly: the payer's balance is below the total (FR-006); a named firm does not exist
