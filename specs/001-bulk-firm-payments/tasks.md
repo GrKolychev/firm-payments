@@ -111,13 +111,13 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
   data-model.md `firms.balance_cents` and data-model.md `firms.uuid`, with
   `CREATE UNIQUE INDEX … ON firms (lower(uuid))` and `CHECK (balance_cents >= 0)` — the two
   constraints data-model.md marks load-bearing. Never `[P]`
-- [ ] T015 [TEST] Write `spec/integration/payments_schema_spec.rb` asserting the constraints on
+- [X] T015 [TEST] Write `spec/integration/payments_schema_spec.rb` asserting the constraints on
   data-model.md `payments.amount_cents` (64-bit, strictly positive), data-model.md
   `payments.payer_firm_id` and data-model.md `payments.payee_firm_id` (foreign keys, and the payer
   may not equal the payee), data-model.md `payments.batch_id` (present and indexed) and
   data-model.md `payments.description` (**nullable** — data-model.md records `description NOT NULL`
   as deliberately absent). Observe it fail and report the failure output before T016 begins
-- [ ] T016 Write the `payments` migration in `db/migrate/` creating data-model.md `payments.id`,
+- [X] T016 Write the `payments` migration in `db/migrate/` creating data-model.md `payments.id`,
   data-model.md `payments.payer_firm_id`, data-model.md `payments.payee_firm_id`, data-model.md
   `payments.amount_cents`, data-model.md `payments.description` and data-model.md
   `payments.batch_id`, each with the type, nullability, check and foreign key data-model.md states

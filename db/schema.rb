@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_225722) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_225843) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,4 +21,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_225722) do
     t.index "lower(uuid)", name: "index_firms_on_lower_uuid", unique: true
     t.check_constraint "balance_cents >= 0", name: "firms_balance_cents_non_negative"
   end
+
+  create_table "payments", force: :cascade do |t|
+    t.bigint "payer_firm_id", null: false
+    t.bigint "payee_firm_id", null: false
+    t.bigint "amount_cents", null: false
+    t.text "description"
+    t.uuid "batch_id", null: false
+    t.index ["batch_id"], name: "index_payments_on_batch_id"
+    t.check_constraint "amount_cents > 0", name: "payments_amount_cents_positive"
+    t.check_constraint "payer_firm_id <> payee_firm_id", name: "payments_payer_is_not_payee"
+  end
+
+  add_foreign_key "payments", "firms", column: "payee_firm_id"
+  add_foreign_key "payments", "firms", column: "payer_firm_id"
 end
