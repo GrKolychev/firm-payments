@@ -85,11 +85,11 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
   indefinite block into an error the classifier can answer `503` to (FR-018b). What those values
   buy — a bounded wait answered `503` through the `PG::QueryCanceled` branch rather than a thread
   parked forever — is asserted by T086, where the endpoint and the classifier exist
-- [ ] T009 [TEST] Write `spec/unit/environment_spec.rb` asserting by execution that the running
+- [X] T009 [TEST] Write `spec/unit/environment_spec.rb` asserting by execution that the running
   Ruby is 4.0.10, `Rails.version` is 8.1.4.1, and `SELECT version()` reports PostgreSQL 18 —
   Principle VI does not accept a version taken on trust (research.md §1, quickstart.md Setup).
   Observe it fail and report the failure output before T010 begins
-- [ ] T010 Correct the pins in `.devcontainer/compose.yaml`, `.devcontainer/devcontainer.json` and
+- [X] T010 Correct the pins in `.devcontainer/compose.yaml`, `.devcontainer/devcontainer.json` and
   `Gemfile` until T009 is green, and report the three versions the run actually printed
 - [ ] T011 [TEST] Write `spec/requests/middleware_stack_spec.rb` asserting against the **real**
   assembled stack (`Rails.application.middleware`) that it contains no body parser and no
