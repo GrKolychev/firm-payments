@@ -135,11 +135,11 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
 - [X] T020 Implement `app/middleware/correlation_id.rb` and insert it at the very top of the stack
   in `config/application.rb`, so it writes the response header for responses generated below it and
   by the framework (research.md §2)
-- [ ] T021 [TEST] Write `spec/unit/structured_log_spec.rb` asserting that each request emits one
+- [X] T021 [TEST] Write `spec/unit/structured_log_spec.rb` asserting that each request emits one
   JSON line carrying the correlation id and the outcome, that the line is parseable as JSON so the
   suite asserts on a field rather than a substring, and that nothing in the path writes to the
   database (research.md §10). Observe it fail and report the failure output before T022 begins
-- [ ] T022 Implement `app/observability/structured_log.rb` emitting JSON lines to the Rails logger,
+- [X] T022 Implement `app/observability/structured_log.rb` emitting JSON lines to the Rails logger,
   with no database dependency (FR-018a)
 - [ ] T023 [TEST] Write `spec/unit/counters_spec.rb` asserting a per-reason counter advances when a
   reason is recorded, that counters are write-only, and that no counter is read while deciding
