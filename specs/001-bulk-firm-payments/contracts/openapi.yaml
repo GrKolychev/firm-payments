@@ -1,0 +1,492 @@
+openapi: 3.1.0
+
+info:
+  title: Firm Payments — Bulk Payment Service
+  version: 1.0.0
+  summary: Settle a firm's debts to other firms on the platform in one request.
+  description: |
+    One paying firm submits a list of payments. The service decides the whole list as a single
+    unit: it is wholly applied, wholly denied, or wholly rejected. There is no partial outcome.
+
+    ## Reading the status codes
+
+    The two refusal classes divide on one question: **does the request conform to this contract?**
+
+    - **`400`** — it does not. Every cause is a property of the document measured against the
+      schema below, so the response names the field and the rule.
+    - **`422`** — it does, and a business rule denies it anyway. The response says nothing.
+
+    | Status | Meaning | Body |
+    |---|---|---|
+    | `201` | Applied. The payer was debited, every payee credited, every payment recorded. | empty |
+    | `400` | The request is not in accordance with this contract. | error object naming the field and the rule |
+    | `404` | No such path. | empty |
+    | `405` | The endpoint does not accept that method. Carries `Allow`. | empty |
+    | `413` | The body exceeds 4 MiB. Refused without being read to its end. | empty |
+    | `415` | `Content-Type` is absent or not JSON. | empty |
+    | `422` | The request conforms to this contract, and a business rule denies it. | **empty, always** |
+    | `500` | The outcome is genuinely indeterminate — the platform does not know whether the payments were made. | empty |
+    | `503` | The request failed before anything could have been written. A retry is safe. | empty |
+
+    Note what follows from the line: a field this contract does not define, and an empty `payments`
+    list, are both `400` — `additionalProperties: false` and `minItems: 1` are contract terms, not
+    business rules.
+
+    ## Why a 422 tells you nothing
+
+    Every denial returns the same bare `422` with an empty body, whatever the reason — insufficient
+    funds, an unknown firm, a firm paying itself, or a payee at the storage ceiling. Two denials
+    with different causes are indistinguishable: same status, same empty body, same headers apart
+    from the correlation id, whose value depends on the request and never on the reason.
+
+    This is deliberate. There is no authentication on this endpoint, so any reason in a response
+    would be readable by an unauthenticated caller and would become a probe channel for which firms
+    exist and what they hold. Every remaining `422` reason but one depends on stored data, which is
+    why none of them is disclosed. The reason is written to the service's log, identified by the
+    correlation id, and nowhere else.
+
+    A `400` is different and does name the problem: a `400` means the document does not match this
+    contract, and what this contract defines is public, so naming the mismatch discloses nothing
+    about stored data.
+
+    ## Why a 500 is not a generic failure
+
+    No input a caller can construct produces a `500` — malformed, truncated, hostile or merely
+    unexpected, the answer is always a status the platform chose deliberately. `500` is reserved
+    for one thing: the platform cannot determine whether a request's payments were made. If you
+    receive one, the correct response is **not** to retry. Report the correlation id from the
+    response; the true outcome is established from the service's records, which group the payments
+    of one request together.
+
+    A `503` is the retryable one: it is answered only where the platform has established that
+    nothing was written.
+
+    ## Rules that this schema cannot express
+
+    The JSON Schema below describes the shape of a conforming document. Four further contract
+    rules are applied to the raw bytes before the shape is considered, and each is answered `400`:
+
+    - the body must be valid UTF-8;
+    - no object may carry the same key twice — the platform will not pick one of two values;
+    - the document must not nest deeper than the shape described here;
+    - there must be no trailing data after the end of the JSON document.
+
+    Ordinary JSON rules also apply and are answered `400`: a raw newline or control byte inside a
+    string literal, an unpaired surrogate escape, a `//` comment, a single-quoted string, a
+    trailing comma, `NaN`, `Infinity`, and a byte-order mark before the document. Send the body as
+    UTF-8; UTF-16 and UTF-32 are not accepted.
+
+    ## Idempotency
+
+    There is none. A repeated request is a second request, and both are applied if the payer can
+    afford both. Do not retry a request whose outcome you do not know.
+
+  contact:
+    name: See specs/001-bulk-firm-payments/spec.md in the repository
+
+servers:
+  - url: http://localhost:3000
+    description: Development server inside the devcontainer
+
+paths:
+  /bulk_payments:
+    post:
+      operationId: createBulkPayment
+      summary: Submit a bulk payment request
+      description: |
+        Decides the whole request as one unit. The payer's balance is compared against the total of
+        every payment in the list; if it is lower, nothing happens at all — not even the payments
+        the payer could afford.
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+      requestBody:
+        required: true
+        description: |
+          Must be sent with a JSON `Content-Type` and must not exceed 4 MiB. A missing or non-JSON
+          content type is answered `415`; an oversized body is answered `413` without being read to
+          its end.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkPaymentRequest'
+            examples:
+              challengeSample:
+                summary: The sample request from docs/challenge.md
+                description: |
+                  Pinecrest pays Nair twice and Lopez once, totalling $13,251.25. With a starting
+                  balance of $50,000.00 it is accepted, leaving Pinecrest at $36,748.75, Lopez at
+                  $1,700.75 and Nair at $14,050.50.
+                value:
+                  payer_firm_uuid: 3f1c9a2e-7b4d-4c1e-9a55-2d8e6f0b7c41
+                  payments:
+                    - amount: '6250'
+                      payee_firm_uuid: e5f18b3c-2a9d-4c07-8e6b-1d4a7f9c3b25
+                      description: Overflow returns, August 2026
+                    - amount: '5800.5'
+                      payee_firm_uuid: e5f18b3c-2a9d-4c07-8e6b-1d4a7f9c3b25
+                      description: Amended returns, August 2026
+                    - amount: '1200.75'
+                      payee_firm_uuid: 8b2e4c71-0d3a-4f6e-b1c9-5a7d2e9f4c10
+                      description: Bookkeeping cleanup, 3 clients
+              singlePayment:
+                summary: One payment, whole dollars
+                value:
+                  payer_firm_uuid: 3f1c9a2e-7b4d-4c1e-9a55-2d8e6f0b7c41
+                  payments:
+                    - amount: '300'
+                      payee_firm_uuid: 8b2e4c71-0d3a-4f6e-b1c9-5a7d2e9f4c10
+                      description: Referral fee, 2 clients
+      responses:
+        '201':
+          description: |
+            Applied. The payer was debited by the total, every payee credited by the amount
+            addressed to it, and every payment recorded — all in one transaction.
+
+            The body is empty and carries no identifier of stored data. Correlation is by the
+            `X-Request-ID` header.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content: {}
+        '400':
+          description: |
+            The request is not in accordance with this contract. No balance was read, no row was
+            locked and nothing was persisted. Every cause is a mismatch between the document and
+            the published schema, so the response names the field and the rule.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                tooManyDecimals:
+                  summary: An amount with more than two decimal places
+                  description: Never rounded to fit.
+                  value:
+                    error: invalid_amount
+                    field: payments[3].amount
+                    rule: >-
+                      must be a string holding a positive US dollar value with at most two decimal
+                      places
+                descriptionTooLong:
+                  summary: A description over the 500-character limit
+                  value:
+                    error: description_too_long
+                    field: payments[0].description
+                    rule: must be at most 500 Unicode characters
+                missingField:
+                  summary: A required field is absent
+                  value:
+                    error: missing_field
+                    field: payer_firm_uuid
+                    rule: is required
+                duplicateKey:
+                  summary: The same key twice in one object
+                  description: |
+                    The platform will not pick one of the two values, because first-wins and
+                    last-wins parsers would read different amounts from the same document.
+                  value:
+                    error: duplicate_key
+                    field: payments[0].amount
+                    rule: an object must not carry the same key twice
+                tooManyPayments:
+                  summary: More than 1,000 payments
+                  value:
+                    error: too_many_payments
+                    field: payments
+                    rule: must contain at most 1000 payments
+                unknownField:
+                  summary: A field this contract does not define
+                  description: |
+                    Never accepted with the field ignored. A caller that sent `"currency": "EUR"`
+                    and received `201` would believe the platform honoured an instruction it never
+                    read.
+                  value:
+                    error: unknown_field
+                    field: currency
+                    rule: is not a field defined by this contract
+                emptyPayments:
+                  summary: An empty payments list
+                  value:
+                    error: empty_payments
+                    field: payments
+                    rule: must contain at least one payment
+                paymentTooLarge:
+                  summary: A single payment above the per-payment limit
+                  value:
+                    error: amount_above_limit
+                    field: payments[0].amount
+                    rule: must not exceed 2147483647 cents
+                notJson:
+                  summary: The body is not a readable JSON document
+                  description: Also covers invalid UTF-8, trailing data, and excessive nesting.
+                  value:
+                    error: malformed_body
+                    field: ''
+                    rule: must be a single valid UTF-8 JSON object
+        '404':
+          description: No such path.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content: {}
+        '405':
+          description: The endpoint does not accept this method.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+            Allow:
+              description: The methods the endpoint does accept.
+              required: true
+              schema:
+                type: string
+                const: POST
+          content: {}
+        '413':
+          description: |
+            The body exceeds 4 MiB. It is refused without being read to its end, so an oversized
+            body costs the platform no more than its first bytes. Nothing was persisted.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content: {}
+        '415':
+          description: |
+            `Content-Type` is absent, or is not JSON. The body was not read. Nothing was persisted.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content: {}
+        '422':
+          description: |
+            Denied. The request conforms to this contract; a business rule refuses it. Nothing was
+            persisted — no balance changed and no payment was recorded.
+
+            **The body is always empty and the reason is never disclosed.** Two denials with
+            different causes are byte-for-byte indistinguishable. The reasons are exactly:
+
+            - the payer's balance is below the request total;
+            - a firm named in the request does not exist on the platform;
+            - the payer is also a payee;
+            - crediting a payee would take its balance above the storage ceiling.
+
+            Which one applied is in the service's log, found by the correlation id.
+
+            A document that does not conform never reaches these rules — it is answered `400`.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content: {}
+        '500':
+          description: |
+            The outcome is genuinely indeterminate: the platform does not know whether the payments
+            were made. **Do not retry** — without idempotency, a retry of a possibly-applied
+            request pays twice.
+
+            Report the correlation id. The true outcome is established from the service's records,
+            where the payments of one request are grouped together.
+
+            This status has no other cause. No input a caller can construct produces it.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content: {}
+        '503':
+          description: |
+            The request failed before anything could have been written — no database connection
+            could be obtained, or the database reported a definite rollback. Nothing was persisted
+            and a retry is safe.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content: {}
+
+components:
+  parameters:
+    XRequestId:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: |
+        A correlation id of the caller's choosing. It is echoed on every response and written to
+        every log line for the request, so a caller's report can be matched to what the log says
+        happened.
+
+        The value is untrusted input. One longer than 128 characters, or containing any character
+        outside printable ASCII, is replaced by a generated id — the request is not rejected, but
+        the echoed id will not be the one sent. Absent, an id is generated.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: '^[\x20-\x7E]+$'
+      example: 7f3a91c4-2b8e-4d05-9a16-c0e4b7d82f39
+
+  headers:
+    XRequestId:
+      description: |
+        The correlation id for this request: the caller's `X-Request-ID` if it was acceptable, a
+        generated one otherwise. Present on every response without exception. It is the only
+        identifier the service discloses, and it says nothing about stored data.
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+
+  schemas:
+    BulkPaymentRequest:
+      type: object
+      title: Bulk payment request
+      description: |
+        One paying firm and the payments it wants to make. `additionalProperties: false` is a
+        contract rule with teeth: a field this schema does not define is **rejected** with `400`,
+        never accepted with the field ignored. A caller that sends `"currency": "EUR"` and received
+        `201` would believe the platform honoured an instruction it never read.
+      additionalProperties: false
+      required:
+        - payer_firm_uuid
+        - payments
+      properties:
+        payer_firm_uuid:
+          type: string
+          description: |
+            The public identifier of the paying firm, a UUID. An identifier naming no firm on the
+            platform is denied `422`; the response does not say so.
+
+            **Letter case does not matter.** Identifiers are compared case-insensitively, so
+            `3F1C9A2E-…` and `3f1c9a2e-…` name the same firm. This holds everywhere: a payer and a
+            payee that differ only in case are the same firm, and such a request is denied as a
+            self-payment.
+          example: 3f1c9a2e-7b4d-4c1e-9a55-2d8e6f0b7c41
+        payments:
+          type: array
+          description: |
+            The payments to make, in order. At least one is required and at most 1,000; both bounds
+            are contract terms, so violating either is `400`.
+
+            Repeated payees are allowed and intentional: a payee named twice is credited the sum of
+            both payments, and two separate payment records are written. Two spellings of one
+            identifier differing only in letter case count as the same payee.
+          minItems: 1
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/Payment'
+
+    Payment:
+      type: object
+      title: Payment
+      description: One payment to one firm. Unknown fields here are rejected `400`, as at the top level.
+      additionalProperties: false
+      required:
+        - amount
+        - payee_firm_uuid
+        - description
+      properties:
+        amount:
+          type: string
+          description: |
+            The amount in US dollars, **as a string**, always positive, with at most two optional
+            decimal places. A JSON number is rejected `400`.
+
+            The value is converted to a whole number of cents exactly — `"6250"` becomes 625,000
+            and `"5800.5"` becomes 580,050. It is never rounded, truncated or adjusted to fit:
+            `"1.005"` is rejected rather than becoming 100 or 101 cents. `"0"`, `"-5.00"`,
+            `"1,200.75"` and `""` are all rejected `400`.
+
+            A single payment must not exceed `"21474836.47"` (2,147,483,647 cents). This is a
+            business limit on one entry in a bulk request, checked before any balance is read, so a
+            larger amount is `400` and not `422`.
+          pattern: '^(0|[1-9][0-9]*)(\.[0-9]{1,2})?$'
+          examples:
+            - '1200.75'
+            - '300'
+            - '5800.5'
+        payee_firm_uuid:
+          type: string
+          description: |
+            The public identifier of the receiving firm.
+
+            Two business rules apply to it, so both are answered `422` rather than `400` — a
+            document violating either conforms to this schema perfectly:
+
+            - It must not equal `payer_firm_uuid`. A firm has one balance, so paying itself cannot
+              express anything, and such a request is denied in its entirety, including its
+              payments to other firms.
+            - It must name a firm on the platform. An identifier that names none denies the whole
+              request, including the payments whose payees do exist.
+          example: 8b2e4c71-0d3a-4f6e-b1c9-5a7d2e9f4c10
+        description:
+          type: string
+          description: |
+            What the payment is for. It is the only record of why money moved, so it is stored
+            byte-for-byte as submitted — leading and trailing spaces included. It is never trimmed,
+            stripped or normalized.
+
+            **Length.** At most 500 characters, counted as Unicode code points and not bytes, so a
+            description in a non-Latin script is not silently shorter than one in ASCII. A
+            character outside the Basic Multilingual Plane, which you send as a surrogate escape
+            pair, counts as one character and not two.
+
+            **Content.** It must hold at least one non-whitespace character. Exactly two characters
+            are forbidden, and everything else is permitted:
+
+            - `U+0000` NUL — send it as `\u0000` and the request is rejected `400`;
+            - `U+FFFD` REPLACEMENT CHARACTER — rejected `400` however you encode it.
+
+            **Newlines and tabs are legitimate content.** A description may be multi-line. Send it
+            with escaped `\n` and `\t`, as JSON requires: a raw, unescaped newline inside a JSON
+            string makes the whole document invalid JSON, which is answered `400` as a parse
+            failure rather than as a description problem.
+          minLength: 1
+          maxLength: 500
+          examples:
+            - Bookkeeping cleanup, 3 clients
+            - "Q3 reconciliation\nInvoices 118-124\nAgreed per call 14 Aug"
+
+    BadRequest:
+      type: object
+      title: Bad request
+      description: |
+        How the request failed to conform to this contract. The submitted value is never echoed
+        back.
+
+        This is the only error body the service returns. A denial (`422`) carries no body at all.
+      additionalProperties: false
+      required:
+        - error
+        - field
+        - rule
+      properties:
+        error:
+          type: string
+          description: A stable, machine-readable code for the rule that was broken.
+          examples:
+            - invalid_amount
+            - missing_field
+            - wrong_type
+            - amount_above_limit
+            - description_too_long
+            - description_blank
+            - description_forbidden_character
+            - unknown_field
+            - empty_payments
+            - too_many_payments
+            - duplicate_key
+            - malformed_body
+        field:
+          type: string
+          description: |
+            The path of the field that failed, in dotted-and-indexed form — for example
+            `payments[3].amount`. Empty when the failure is a property of the whole body rather
+            than of one field, as with malformed JSON.
+          examples:
+            - payments[3].amount
+            - payer_firm_uuid
+            - ''
+        rule:
+          type: string
+          description: The rule that was broken, in prose, for a human reading a log or a console.
+          example: must be at most 500 Unicode characters
