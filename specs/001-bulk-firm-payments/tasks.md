@@ -127,12 +127,12 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
   identifiers, spelled exactly as the challenge writes them (research.md §6 — the stored text is
   not normalized). Observe it fail and report the failure output before T018 begins
 - [X] T018 Write `db/seeds.rb` creating the three firms of `docs/challenge.md`
-- [ ] T019 [TEST] Write `spec/requests/correlation_id_spec.rb` asserting that a response echoes an
+- [X] T019 [TEST] Write `spec/requests/correlation_id_spec.rb` asserting that a response echoes an
   acceptable caller `X-Request-ID`, that a generated id is echoed instead when the header is absent,
   longer than 128 characters, or contains any character outside printable ASCII, and that no log
   line is split by a caller's value (FR-019, FR-019a, research.md §7). Observe it fail and report
   the failure output before T020 begins
-- [ ] T020 Implement `app/middleware/correlation_id.rb` and insert it at the very top of the stack
+- [X] T020 Implement `app/middleware/correlation_id.rb` and insert it at the very top of the stack
   in `config/application.rb`, so it writes the response header for responses generated below it and
   by the framework (research.md §2)
 - [ ] T021 [TEST] Write `spec/unit/structured_log_spec.rb` asserting that each request emits one

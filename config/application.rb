@@ -28,5 +28,20 @@ module FirmPayments
     # application does not rescue is exactly how that guarantee is lost, so the
     # parser is removed rather than wrapped. The controller never calls `params`.
     ActionDispatch::Request.parameter_parsers = {}
+
+    # At the very top of the stack, so every response carries the correlation
+    # id — including the ones the framework generates (FR-019, research.md §2).
+    #
+    # Done from an initializer rather than straight from this class body because
+    # `app/middleware` is autoloaded: naming the constant here would resolve it
+    # before Zeitwerk is set up, and Rails 8.1 no longer accepts a middleware
+    # named as a string. Anchored between :setup_main_autoloader and
+    # :build_middleware_stack, the two Finisher initializers that make the
+    # constant resolvable and then freeze the stack.
+    initializer 'firm_payments.correlation_id',
+                after: :setup_main_autoloader,
+                before: :build_middleware_stack do |app|
+      app.config.middleware.insert_before 0, CorrelationId
+    end
   end
 end
