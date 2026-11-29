@@ -66,11 +66,11 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
   `rspec-rails` — no HTTP client, no serializer, no validation gem, and **no `sqlite3` entry at
   all**, so that substituting SQLite for PostgreSQL is impossible rather than merely discouraged
   (research.md §3, §11; Principle II)
-- [ ] T005 Install RSpec into `spec/rails_helper.rb` and `spec/spec_helper.rb`, create
+- [X] T005 Install RSpec into `spec/rails_helper.rb` and `spec/spec_helper.rb`, create
   `spec/{unit,requests,hostile,integration,concurrency}`, and configure transactional fixtures
   **on** by default with a `:concurrency` tag that turns them off and cleans by truncation
   (research.md §11). Never `[P]`: this is the harness every later task runs through
-- [ ] T006 Configure `config/database.yml` for the development and test databases against the
+- [X] T006 Configure `config/database.yml` for the development and test databases against the
   compose PostgreSQL service, reading the connection from the environment
 - [ ] T007 [TEST] Write `spec/integration/lock_timeout_spec.rb` asserting that on the connection
   the application itself checks out, `SHOW lock_timeout` returns `2s` and `SHOW statement_timeout`
