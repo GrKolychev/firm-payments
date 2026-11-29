@@ -161,7 +161,7 @@ through the real middleware stack, the real controller and real PostgreSQL by th
 assert `201`, the balances $36,748.75 / $1,700.75 / $14,050.50 to the cent, and three payment rows
 sharing one `batch_id` (quickstart.md scenario 1, SC-002).
 
-- [ ] T025 [TEST] [US1] Write `spec/unit/amount_spec.rb` asserting `"6250"` → 625,000,
+- [X] T025 [TEST] [US1] Write `spec/unit/amount_spec.rb` asserting `"6250"` → 625,000,
   `"5800.5"` → 580,050, and `"1200.75"` → 120,075 and `"0.10"` → 10 — values with no exact binary
   representation, which is the proof no float is on the path; that `"0"`, `"-5.00"`, `"1.005"`,
   `"1,200.75"`, `""` and `"01.00"` are each refused rather than adjusted; that an amount above
@@ -169,7 +169,7 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
   2,147,483,647,000 and below the 64-bit maximum, which FR-004c requires asserted rather than
   inferred. Covers data-model.md `payments.amount_cents`. Observe it fail and report the failure
   output before T026 begins
-- [ ] T026 [US1] Implement `app/validation/amount.rb`: the strict regex of research.md §5 followed
+- [X] T026 [US1] Implement `app/validation/amount.rb`: the strict regex of research.md §5 followed
   by string decomposition to integer cents for data-model.md `payments.amount_cents`. No `Float`,
   no `BigDecimal`, no rounding anywhere in the file (Principle IV)
 - [ ] T027 [TEST] [US1] Write `spec/unit/json_parse_behaviour_spec.rb` driving the **installed**
