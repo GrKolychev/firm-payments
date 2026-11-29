@@ -122,11 +122,11 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
   `payments.amount_cents`, data-model.md `payments.description` and data-model.md
   `payments.batch_id`, each with the type, nullability, check and foreign key data-model.md states
   for it, plus the `batch_id` index FR-018c's reconciliation lookup needs. Never `[P]`
-- [ ] T017 [TEST] Write `spec/integration/seeds_spec.rb` asserting the three firms of
+- [X] T017 [TEST] Write `spec/integration/seeds_spec.rb` asserting the three firms of
   `docs/challenge.md` exist with balances 5,000,000, 50,000 and 200,000 cents and their stated
   identifiers, spelled exactly as the challenge writes them (research.md §6 — the stored text is
   not normalized). Observe it fail and report the failure output before T018 begins
-- [ ] T018 Write `db/seeds.rb` creating the three firms of `docs/challenge.md`
+- [X] T018 Write `db/seeds.rb` creating the three firms of `docs/challenge.md`
 - [ ] T019 [TEST] Write `spec/requests/correlation_id_spec.rb` asserting that a response echoes an
   acceptable caller `X-Request-ID`, that a generated id is echoed instead when the header is absent,
   longer than 128 characters, or contains any character outside printable ASCII, and that no log
