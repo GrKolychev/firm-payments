@@ -59,10 +59,10 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
 
 **⚠️ No user story work begins until this phase is complete.**
 
-- [ ] T003 Generate the Rails 8.1.4.1 application in place at the repository root with
+- [X] T003 Generate the Rails 8.1.4.1 application in place at the repository root with
   `rails new . --api --database=postgresql --skip-test`, and delete the generated defaults the
   feature does not use (research.md §1; Principle II)
-- [ ] T004 Pin the dependency set in `Gemfile` to exactly `rails`, `pg`, `json`, `puma` and
+- [X] T004 Pin the dependency set in `Gemfile` to exactly `rails`, `pg`, `json`, `puma` and
   `rspec-rails` — no HTTP client, no serializer, no validation gem, and **no `sqlite3` entry at
   all**, so that substituting SQLite for PostgreSQL is impossible rather than merely discouraged
   (research.md §3, §11; Principle II)

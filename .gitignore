@@ -1,0 +1,16 @@
+# Bundler
+/.bundle/
+/vendor/bundle/
+*.gem
+
+# Generated at runtime
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+
+# Editor and OS cruft
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
