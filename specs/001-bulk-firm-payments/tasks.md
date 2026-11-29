@@ -99,14 +99,14 @@ without exception, and the log and counters, which FR-011a and FR-018a make a te
 - [X] T012 Configure `config/application.rb`: `config.api_only = true`, set
   `ActionDispatch::Request.parameter_parsers = {}`, and remove any body parser or decompressor from
   the stack (research.md §2)
-- [ ] T013 [TEST] Write `spec/integration/firms_schema_spec.rb` asserting that two firms whose
+- [X] T013 [TEST] Write `spec/integration/firms_schema_spec.rb` asserting that two firms whose
   identifiers differ only in letter case cannot both be inserted, that a negative balance is refused
   by a database constraint, and that the balance column is 64-bit — covering data-model.md
   `firms.uuid`, data-model.md `firms.balance_cents` and data-model.md `firms.name`, and
   quickstart.md scenario 5b assertion 4,
   the one that fails loudly if the index was written `UNIQUE (uuid)`. Observe it fail and report the
   failure output before T014 begins
-- [ ] T014 Write the `firms` migration in `db/migrate/` creating data-model.md `firms.id`
+- [X] T014 Write the `firms` migration in `db/migrate/` creating data-model.md `firms.id`
   (`bigserial`, which also fixes the global lock order of FR-016a), data-model.md `firms.name`,
   data-model.md `firms.balance_cents` and data-model.md `firms.uuid`, with
   `CREATE UNIQUE INDEX … ON firms (lower(uuid))` and `CHECK (balance_cents >= 0)` — the two
