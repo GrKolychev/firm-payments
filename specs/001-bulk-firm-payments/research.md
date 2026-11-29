@@ -151,6 +151,34 @@ justifies, and a new source of the unhandled errors FR-009b forbids); `Oj` in st
 under Principle II — the stdlib gem, configured explicitly, already satisfies every stated rule, so
 a dependency cannot be justified against a requirement).
 
+### What execution found (T027, json 3.2.0)
+
+The obligation above was discharged by `spec/unit/json_parse_behaviour_spec.rb`, driving the
+installed gem. It corrected **two factual errors in this section**. Neither changes a decision; both
+change a mechanism this section asserted, and they are recorded here rather than worked around.
+
+1. **`create_additions: false` does not exist on `JSON.parse` in json 3.x.** Passing it raises
+   `ArgumentError: unknown keyword: create_additions`. The call is therefore
+   `JSON.parse(text, allow_duplicate_key: false, max_nesting: 4)` — two options, not three. The
+   intent is unaffected and is now *stronger* than the option would have made it: `parse` never
+   creates additions and cannot be asked to, so a document carrying `json_class` is data rather
+   than a deserialisation gadget. Asserted by execution, including that the option is rejected.
+
+2. **The UTF-8 pre-check does not catch a UTF-16 or UTF-32 body.** This section lists both among
+   the cases it catches. It does not, for an arithmetic reason: UTF-16BE `{}` is the four bytes
+   `00 7B 00 7D`, and NUL, `{`, NUL, `}` is *valid* UTF-8. The pre-check passes such a body
+   through and the parser refuses it instead. The caller-visible outcome is unchanged — both are
+   400, which is all the contract promises — so this is a correction to the stated sequence, not
+   to the answer. The remaining pre-check cases (lone continuation byte, truncated sequence,
+   overlong encoding, encoded surrogate) do behave as this section states.
+
+Everything else in the enumerated corpus behaved as this section claims, including the two cases
+named as most likely to be got wrong: a raw newline inside a string literal raises, and 500
+surrogate escape pairs are read as 500 code points in 2,000 bytes.
+
+**Both corrections are the operator's to confirm.** They were applied because the alternative was
+either a call that cannot execute or a test asserting a mechanism that does not hold.
+
 ---
 
 ## 4. Ordering the refusal rules

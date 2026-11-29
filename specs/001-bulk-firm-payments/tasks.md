@@ -172,7 +172,7 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
 - [X] T026 [US1] Implement `app/validation/amount.rb`: the strict regex of research.md §5 followed
   by string decomposition to integer cents for data-model.md `payments.amount_cents`. No `Float`,
   no `BigDecimal`, no rounding anywhere in the file (Principle IV)
-- [ ] T027 [TEST] [US1] Write `spec/unit/json_parse_behaviour_spec.rb` driving the **installed**
+- [X] T027 [TEST] [US1] Write `spec/unit/json_parse_behaviour_spec.rb` driving the **installed**
   json gem with the exact options of research.md §3 — `allow_duplicate_key: false`,
   `max_nesting: 4`, `create_additions: false`, after a UTF-8 validity pre-check — across the
   FR-009g "not a readable document" cases, asserting what it does rather than what its changelog
@@ -180,7 +180,7 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
   the gem's duplicate-key default changed at 2.13 and changes again at 3.0, and the changelog is
   silent on trailing data and on invalid UTF-8. The endpoint-level half of the obligation is T078.
   Observe it fail and report the failure output before T028 begins
-- [ ] T028 [US1] Implement `app/validation/fault.rb` (error code, field path, broken rule — the
+- [X] T028 [US1] Implement `app/validation/fault.rb` (error code, field path, broken rule — the
   three fields `BadRequest` carries in contracts/openapi.yaml) and
   `app/validation/document_reader.rb`, turning raw bytes into either a parsed document or one fault,
   per research.md §3
