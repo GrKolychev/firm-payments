@@ -1,0 +1,8 @@
+{
+  "name": "firm-payments (Ruby 4.0.10, PostgreSQL 18)",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/firm-payments",
+  "forwardPorts": [3000],
+  "postCreateCommand": "bin/setup"
+}

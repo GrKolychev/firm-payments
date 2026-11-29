@@ -40,10 +40,10 @@ created or run before the container exists — the ordering is the one asked for
 **Purpose**: the environment the whole feature is built and tested inside. Nothing is ever run
 against a host Ruby or a host database (research.md §11).
 
-- [ ] T001 Create `.devcontainer/devcontainer.json`: Compose-based devcontainer naming the app
+- [X] T001 Create `.devcontainer/devcontainer.json`: Compose-based devcontainer naming the app
   service, Ruby 4.0.10, forwarded port 3000, and a post-create command that runs `bin/setup`
   (research.md §1, §11)
-- [ ] T002 Create `.devcontainer/compose.yaml`: an app service and a PostgreSQL 18 service with a
+- [X] T002 Create `.devcontainer/compose.yaml`: an app service and a PostgreSQL 18 service with a
   named volume, exposing the database to the app service by environment variable only
   (research.md §11)
 
