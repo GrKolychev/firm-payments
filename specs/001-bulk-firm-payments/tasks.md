@@ -570,7 +570,7 @@ published contract against what the implementation was observed to return.
   corpus (T027 and T078), PostgreSQL lock-acquisition order (T052), the absence of a parser or
   decompressor in the assembled stack (T011), and case-insensitive identifier handling end to end
   (T013, T035, T058)
-- [ ] T097 Place the unedited LLM session logs under `docs/ai-logs/`, one file per session, verbatim
+- [X] T097 Place the unedited LLM session logs under `docs/ai-logs/`, one file per session, verbatim
   — not summarized, not cleaned, not reordered, nothing elided — and add a line to `README.md`
   naming the directory and saying what it holds. `docs/challenge.md` asks for the raw back-and-forth
   as a deliverable and the constitution's "AI conversation logs" clause makes retaining it verbatim

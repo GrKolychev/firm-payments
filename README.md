@@ -627,8 +627,12 @@ because an unknown field discloses nothing about stored data.
 the raw back-and-forth, not cleaned up or summarized — and this project's constitution makes
 retaining them verbatim an obligation rather than a courtesy.
 
-They belong under **`docs/ai-logs/`**, one file per session, verbatim: not summarized, not cleaned,
-not reordered, nothing elided.
+They are under **[`docs/ai-logs/`](docs/ai-logs/)**: four sessions in six files — two were continued
+after a compaction — rendered for reading, with the transcripts exactly as the editor stored them
+kept alongside in `docs/ai-logs/raw/`. Nothing either side said is summarized, cleaned, reordered or
+left out. [`docs/ai-logs/README.md`](docs/ai-logs/README.md) says what each file covers and names
+the one category of content the rendering leaves out — the editor's own injected boilerplate, which
+`raw/` preserves anyway.
 
 ---
 
