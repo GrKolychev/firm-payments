@@ -425,24 +425,24 @@ and that no balance and no payment record changed (quickstart.md scenarios 5, 5a
 - [X] T075 [US4] Make every denial identical at the boundary in
   `app/controllers/bulk_payments_controller.rb`, and move any check that reached for a connection
   earlier than its stage in research.md §4 permits
-- [ ] T076 [TEST] [US4] Write `spec/hostile/no_five_hundred_spec.rb` driving the whole FR-009c
+- [X] T076 [TEST] [US4] Write `spec/hostile/no_five_hundred_spec.rb` driving the whole FR-009c
   corpus through the real endpoint — empty body, truncated document, invalid UTF-8, deep nesting, a
   number too large to represent, a body over 4 MiB, the wrong value type in each field one at a
   time, an array root, a bare-string root, trailing data, `"amount"` twice, and a
   `Content-Encoding: gzip` body to confirm nothing above the application expands it — asserting no
   response is `500` and every response carries a correlation id (FR-009b, FR-009c, SC-010,
   quickstart.md scenario 5). Observe it fail and report the failure output before T077 begins
-- [ ] T077 [US4] Correct whatever the corpus found, in `app/middleware/raw_body_gate.rb`,
+- [X] T077 [US4] Correct whatever the corpus found, in `app/middleware/raw_body_gate.rb`,
   `app/validation/document_reader.rb` or `app/controllers/bulk_payments_controller.rb`, until no
   member of the corpus produces `500`
-- [ ] T078 [TEST] [US4] Write `spec/hostile/json_edge_cases_spec.rb` as a table-driven suite, one
+- [X] T078 [TEST] [US4] Write `spec/hostile/json_edge_cases_spec.rb` as a table-driven suite, one
   example per case **enumerated in FR-009g itself** rather than paraphrased from quickstart.md,
   executed against the running endpoint and asserting each case's exact stated status — including
   the group that **must be accepted**, without which the suite would pass against a validator that
   refuses everything. Place the raw-unescaped-newline case (`400`, invalid JSON) immediately beside
   the escaped-`\n` case (accepted, stored intact). This completes execution obligation 1 and
   SC-010a. Observe it fail and report the failure output before T079 begins
-- [ ] T079 [US4] Correct `app/validation/document_reader.rb` and
+- [X] T079 [US4] Correct `app/validation/document_reader.rb` and
   `app/validation/contract_validator.rb` until every FR-009g case produces its stated status, and
   report the count of cases executed against the count FR-009g enumerates
 - [ ] T080 [TEST] [US4] Write `spec/hostile/maximal_request_spec.rb` submitting 1,000 payments each
