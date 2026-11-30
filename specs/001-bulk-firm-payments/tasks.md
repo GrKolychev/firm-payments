@@ -445,7 +445,7 @@ and that no balance and no payment record changed (quickstart.md scenarios 5, 5a
 - [X] T079 [US4] Correct `app/validation/document_reader.rb` and
   `app/validation/contract_validator.rb` until every FR-009g case produces its stated status, and
   report the count of cases executed against the count FR-009g enumerates
-- [ ] T080 [TEST] [US4] Write `spec/hostile/maximal_request_spec.rb` submitting 1,000 payments each
+- [X] T080 [TEST] [US4] Write `spec/hostile/maximal_request_spec.rb` submitting 1,000 payments each
   carrying 500 non-BMP code points — every field at its stated limit, roughly 6.1 MB once escaped —
   and asserting `413` from `app/middleware/raw_body_gate.rb`, returned **before any field validation
   runs** and without the body being read to its end. The three limits are independent, and this is
@@ -453,7 +453,7 @@ and that no balance and no payment record changed (quickstart.md scenarios 5, 5a
   code point written as a surrogate escape pair costs twelve, so a request at all three limits at
   once is well past the 4 MiB gate (FR-002a, FR-009d, FR-009e, FR-013b). Observe it fail and report
   the failure output before T081 begins
-- [ ] T081 [US4] Make T080 green: if the gate let the body through to field validation, correct the
+- [X] T081 [US4] Make T080 green: if the gate let the body through to field validation, correct the
   bounded chunked read and the ceiling in `app/middleware/raw_body_gate.rb`; if it passed, record
   the run's output and the body size the example measured, and state that no code changed
 
