@@ -184,7 +184,7 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
   three fields `BadRequest` carries in contracts/openapi.yaml) and
   `app/validation/document_reader.rb`, turning raw bytes into either a parsed document or one fault,
   per research.md §3
-- [ ] T029 [TEST] [US1] Write `spec/unit/contract_validator_spec.rb` asserting conformance stage 3
+- [X] T029 [TEST] [US1] Write `spec/unit/contract_validator_spec.rb` asserting conformance stage 3
   of research.md §4: a missing field, a wrong type, an unknown field at either level, an empty
   `payments` list, more than 1,000 payments, an amount above the per-payment limit, and each
   description rule each produce `400` with the error code contracts/openapi.yaml names. Covers
@@ -192,7 +192,7 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
   counting as one, at least one non-whitespace character, and neither NUL nor U+FFFD — and
   data-model.md `payments.amount_cents`. Observe it fail and report the failure output before T030
   begins
-- [ ] T030 [US1] Implement `app/validation/contract_validator.rb`, reporting the first fault in
+- [X] T030 [US1] Implement `app/validation/contract_validator.rb`, reporting the first fault in
   document order and only that one (research.md §4, FR-009a), and settling in full before any
   connection is checked out
 - [ ] T031 [TEST] [US1] Write `spec/unit/business_rules_spec.rb` asserting that a payee equal to the
