@@ -480,12 +480,12 @@ carry the marker with no database write having been needed (quickstart.md scenar
 - [X] T083 [US5] Implement `app/services/outcome_classifier.rb` and the commit-issued flag in
   `app/services/bulk_payment_service.rb`, so the distinction lives in one place rather than in the
   shape of an exception message (FR-018, FR-018b). On the transaction path — never `[P]`
-- [ ] T084 [TEST] [US5] Write `spec/integration/indeterminate_outcome_spec.rb` forcing an ambiguous
+- [X] T084 [TEST] [US5] Write `spec/integration/indeterminate_outcome_spec.rb` forcing an ambiguous
   failure at commit time. Assert `500`, the correlation id on the response, an indeterminate-outcome
   log entry carrying that id, the dedicated counter advanced, that the marker needed **no database
   write**, and that recording still succeeds with the database entirely unreachable (US5 scenarios
   1–3, FR-018a, SC-007, SC-007a). Observe it fail and report the failure output before T085 begins
-- [ ] T085 [US5] Implement the indeterminate-outcome marker in
+- [X] T085 [US5] Implement the indeterminate-outcome marker in
   `app/services/bulk_payment_service.rb` through `app/observability/structured_log.rb` and
   `app/observability/counters.rb` only
 - [ ] T086 [TEST] [US5] Write `spec/integration/safe_retry_spec.rb` forcing a failure that

@@ -65,8 +65,16 @@ class BulkPaymentService
     rescue StandardError => e
       # One place decides 500 against 503 (research.md §9), from the flag rather
       # than from the shape of the error.
-      return Outcome.new(OutcomeClassifier.classify(e, commit_issued: @commit_issued),
-                         nil, batch_id)
+      failure = Outcome.new(OutcomeClassifier.classify(e, commit_issued: @commit_issued),
+                            nil, batch_id)
+
+      # FR-018a. The marker goes through the log and the counters and nowhere
+      # else: a database-backed marker is prohibited, because the database being
+      # unreachable is the expected cause of the outcome being unknown. This
+      # call therefore cannot touch a connection, and must not.
+      record(failure)
+
+      return failure
     end
 
     # Outside the transaction on purpose. The log and the counters never depend
@@ -93,12 +101,21 @@ class BulkPaymentService
       correlation_id: correlation_id,
       outcome: outcome.status.to_s,
       reason: outcome.reason&.to_s,
-      batch_id: (outcome.batch_id if outcome.applied?)
+      # Carried for an accepted request so one lookup leads to its rows
+      # (FR-018d), and for an indeterminate one because that is the *only* route
+      # left to establishing what actually happened (FR-018c). Omitted for a
+      # retry-safe failure, where nothing can have been written, and for a
+      # denial, where nothing was.
+      batch_id: (outcome.batch_id if outcome.applied? || outcome.indeterminate?)
     )
 
     # Write-only, and after the decision has already been made. Nothing here is
     # ever read back while deciding anything (Principle V).
     Counters.record(outcome.reason) if outcome.denied?
+
+    # A dedicated counter per failure kind, so an operator can see an
+    # indeterminate outcome without reading the log (FR-018a).
+    Counters.record(outcome.status) if outcome.failed?
   end
 
   def apply
