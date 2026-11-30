@@ -23,10 +23,15 @@ class BulkPaymentService
     def denied? = status == :denied
   end
 
-  def self.call(validated) = new(validated).call
+  def self.call(validated, correlation_id:) = new(validated, correlation_id).call
 
-  def initialize(validated)
+  def initialize(validated, correlation_id)
     @validated = validated
+
+    # Carried in so every log line this service writes can be matched to the
+    # caller's report (FR-019). The service does not know about the request
+    # otherwise, and should not.
+    @correlation_id = correlation_id
 
     # Generated here, one per request, never derived from and never collidable
     # with anything a caller sent (FR-018d). FR-018c's guarantee — one batch_id
@@ -41,12 +46,37 @@ class BulkPaymentService
       outcome = apply
     end
 
+    # Outside the transaction on purpose. The log and the counters never depend
+    # on the database (FR-018a), and recording after the boundary keeps it that
+    # way even when the transaction is the thing that failed.
+    record(outcome)
+
     outcome
   end
 
   private
 
-  attr_reader :validated, :batch_id
+  attr_reader :validated, :batch_id, :correlation_id
+
+  # research.md section 10: every request produces one line, carrying the
+  # correlation id, the outcome, and - for an accepted request - the batch_id,
+  # so one lookup leads from a caller's id to its rows (FR-018d).
+  #
+  # The description is deliberately not among the fields. It may contain a
+  # newline, and writing caller-controlled text into a log would let a caller
+  # forge entries (FR-002d).
+  def record(outcome)
+    StructuredLog.emit(
+      correlation_id: correlation_id,
+      outcome: outcome.status.to_s,
+      reason: outcome.reason&.to_s,
+      batch_id: (outcome.batch_id if outcome.applied?)
+    )
+
+    # Write-only, and after the decision has already been made. Nothing here is
+    # ever read back while deciding anything (Principle V).
+    Counters.record(outcome.reason) if outcome.denied?
+  end
 
   def apply
     # Statement 1: the lock, first and single.

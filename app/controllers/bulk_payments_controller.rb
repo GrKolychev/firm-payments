@@ -22,7 +22,10 @@ class BulkPaymentsController < ActionController::API
     return deny if BusinessRules.request_only_denial(validation.validated)
 
     # Stage 5 and the writes, inside the one transaction.
-    outcome = BulkPaymentService.call(validation.validated)
+    outcome = BulkPaymentService.call(
+      validation.validated,
+      correlation_id: request.env[CorrelationId::ENV_ID]
+    )
 
     outcome.applied? ? accept : deny
   end

@@ -278,11 +278,11 @@ then compare every balance and the whole `payments` table against a snapshot tak
   balance read from the locked set — never by an earlier unlocked read (FR-005, FR-006, FR-016a) —
   and return `422` with an empty body from `app/controllers/bulk_payments_controller.rb`. On the
   transaction path — never `[P]`
-- [ ] T047 [TEST] [US2] Write `spec/integration/denial_logging_spec.rb` asserting that an
+- [X] T047 [TEST] [US2] Write `spec/integration/denial_logging_spec.rb` asserting that an
   insufficient-funds denial writes exactly one log entry naming that reason and carrying the
   correlation id, that the reason's counter advanced, and that the reason appears **nowhere** in the
   response (FR-011a, FR-011). Observe it fail and report the failure output before T048 begins
-- [ ] T048 [US2] Wire `app/observability/structured_log.rb` and `app/observability/counters.rb` into
+- [X] T048 [US2] Wire `app/observability/structured_log.rb` and `app/observability/counters.rb` into
   the denial path of `app/services/bulk_payment_service.rb`
 
 **Checkpoint**: US1 and US2 both work. Money moves when it can and nothing moves when it cannot.

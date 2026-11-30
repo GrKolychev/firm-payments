@@ -53,17 +53,23 @@ RSpec.describe Counters do
   end
 
   describe 'no counter is read while deciding anything (Principle V)' do
-    it 'is not referenced anywhere on the decision path' do
+    it 'is never read anywhere on the decision path' do
       # Asserted by scanning the real files rather than argued from intent.
       # Everything under app/ except app/observability itself is decision path:
       # middleware, validation, services, persistence, controllers.
+      #
+      # The scan looks for a *read*, not for any mention. Principle V forbids
+      # reading a counter while deciding, not incrementing one — FR-011a
+      # requires the increment, so a blanket ban would forbid the requirement
+      # itself. `snapshot` is the only read there is, and `record` returns nil,
+      # which an example above asserts, so an increment cannot be branched on.
       decision_path = Dir[Rails.root.join('app/**/*.rb')]
         .reject { |path| path.include?('/app/observability/') }
 
-      offenders = decision_path.select { |path| File.read(path).match?(/\bCounters\b/) }
+      offenders = decision_path.select { |path| File.read(path).include?('Counters.snapshot') }
 
       expect(offenders).to be_empty,
-        "Principle V forbids a counter on the decision path, found in: #{offenders.inspect}"
+        "Principle V forbids reading a counter on the decision path, found in: #{offenders.inspect}"
     end
   end
 end

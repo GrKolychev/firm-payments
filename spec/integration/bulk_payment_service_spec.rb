@@ -33,7 +33,7 @@ RSpec.describe BulkPaymentService do
     ContractValidator::Validated.new(payer, entries)
   end
 
-  def call(**kwargs) = described_class.call(validated(**kwargs))
+  def call(**kwargs) = described_class.call(validated(**kwargs), correlation_id: 'service-spec')
 
   def capture_sql
     statements = []
