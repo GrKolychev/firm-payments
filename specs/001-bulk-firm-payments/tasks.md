@@ -376,15 +376,15 @@ and that no balance and no payment record changed (quickstart.md scenarios 5, 5a
   output before T063 begins
 - [X] T063 [US4] Map `app/validation/fault.rb` onto the `BadRequest` body of
   contracts/openapi.yaml in `app/controllers/bulk_payments_controller.rb`
-- [ ] T064 [TEST] [US4] Write `spec/requests/unknown_field_and_empty_list_spec.rb` asserting that a
+- [X] T064 [TEST] [US4] Write `spec/requests/unknown_field_and_empty_list_spec.rb` asserting that a
   field the contract does not define — at the root and inside a payment — is `400` with
   `error: unknown_field` naming the offending field, and that an empty `payments` list is `400` with
   `error: empty_payments`. **Not** a bare `422`: these are the two rules the operator's line moved
   (research.md §4a), and the cases most likely to be written from the stale spec wording. Observe it
   fail and report the failure output before T065 begins
-- [ ] T065 [US4] Implement the unknown-field and empty-list rules in
+- [X] T065 [US4] Implement the unknown-field and empty-list rules in
   `app/validation/contract_validator.rb`, decided before the transaction opens (FR-013c, FR-013)
-- [ ] T066 [TEST] [US4] Write `spec/requests/description_rules_spec.rb` asserting: 501 code points →
+- [X] T066 [TEST] [US4] Write `spec/requests/description_rules_spec.rb` asserting: 501 code points →
   `400` and exactly 500 → stored; 500 non-ASCII characters → accepted, proving the limit counts
   characters not bytes; 500 surrogate escape pairs → accepted, proving it counts code points not
   UTF-16 units (US4 scenario 19a); `""` and `"   "` → `400`, as is a description of only newlines
@@ -392,13 +392,13 @@ and that no balance and no payment record changed (quickstart.md scenarios 5, 5a
   removed; an **escaped** newline or tab → accepted and stored intact; surrounding spaces preserved.
   Covers data-model.md `payments.description`. Observe it fail and report the failure output before
   T067 begins
-- [ ] T067 [US4] Implement the code-point count, the non-blank check and the two forbidden
+- [X] T067 [US4] Implement the code-point count, the non-blank check and the two forbidden
   characters in `app/validation/contract_validator.rb` (FR-002a, FR-002b)
-- [ ] T068 [TEST] [US4] Write `spec/requests/request_limits_spec.rb` asserting 1,001 payments →
+- [X] T068 [TEST] [US4] Write `spec/requests/request_limits_spec.rb` asserting 1,001 payments →
   `400` with `too_many_payments` and exactly 1,000 → processed, and `"21474836.48"` → `400` with
   `amount_above_limit` — asserting in both cases that **no balance was read** (US4 scenarios 10–11,
   FR-004b, FR-013b). Observe it fail and report the failure output before T069 begins
-- [ ] T069 [US4] Implement the per-request count limit and the per-payment amount limit in
+- [X] T069 [US4] Implement the per-request count limit and the per-payment amount limit in
   `app/validation/contract_validator.rb`
 - [ ] T070 [TEST] [US4] Write `spec/integration/unknown_firm_spec.rb` asserting that a
   `payer_firm_uuid` naming no firm, and a single `payee_firm_uuid` naming no firm among otherwise
