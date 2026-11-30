@@ -362,11 +362,11 @@ conforms and a business rule denies it (research.md §4) — and nothing persist
 **Independent Test**: submit each refusable shape in turn and assert the status, the logged reason,
 and that no balance and no payment record changed (quickstart.md scenarios 5, 5a, 5b, 6, 7, 8).
 
-- [ ] T060 [TEST] [US4] Write `spec/requests/routing_spec.rb` asserting an unrecognised path is
+- [X] T060 [TEST] [US4] Write `spec/requests/routing_spec.rb` asserting an unrecognised path is
   `404` and a `GET` or `PUT` on the endpoint is `405` carrying `Allow: POST`, both with the
   correlation id (US4 scenarios 21–22, FR-009d). Observe it fail and report the failure output
   before T061 begins
-- [ ] T061 [US4] Add the `405` route and the `404` catch-all to `config/routes.rb` and implement
+- [X] T061 [US4] Add the `405` route and the `404` catch-all to `config/routes.rb` and implement
   `app/controllers/errors_controller.rb`, leaving path knowledge in the routing table rather than
   duplicating it into the gate (research.md §2)
 - [ ] T062 [TEST] [US4] Write `spec/requests/bad_request_body_spec.rb` asserting that every `400`
