@@ -325,18 +325,18 @@ step.
   result and report the output before T053 begins
 - [X] T053 [US3] Make T052 green, or record the run's output as the obligation-2 evidence and state
   that no code changed. On the transaction path — never `[P]`
-- [ ] T054 [TEST] [US3] Write `spec/concurrency/reverse_order_overlap_spec.rb`: two payers whose
+- [X] T054 [TEST] [US3] Write `spec/concurrency/reverse_order_overlap_spec.rb`: two payers whose
   payee lists overlap in opposite orders of each other. Assert both are answered, neither with a
   deadlock, and each payee holds the sum of its credits (US3 scenario 4). Observe the result and
   report the output before T055 begins
-- [ ] T055 [US3] Make T054 green, or record the run's output as evidence and state that no code
+- [X] T055 [US3] Make T054 green, or record the run's output as evidence and state that no code
   changed. On the transaction path — never `[P]`
-- [ ] T056 [TEST] [US3] Write `spec/concurrency/money_conservation_spec.rb`: many concurrent
+- [X] T056 [TEST] [US3] Write `spec/concurrency/money_conservation_spec.rb`: many concurrent
   requests against one payer. Assert the sum of all firm balances after equals the sum before, that
   the payer's balance equals its start minus the total of the **accepted** requests only, and that
   no balance is ever negative (US3 scenarios 2–3, SC-003, FR-017). Observe the result and report the
   output before T057 begins
-- [ ] T057 [US3] Make T056 green, or record the run's output as evidence and state that no code
+- [X] T057 [US3] Make T056 green, or record the run's output as evidence and state that no code
   changed. On the transaction path — never `[P]`
 - [ ] T058 [TEST] [US3] Write `spec/concurrency/folded_duplicate_payee_spec.rb`: an accepted request
   naming one payee twice, in the same case and in different cases. Assert the firm's row is locked
