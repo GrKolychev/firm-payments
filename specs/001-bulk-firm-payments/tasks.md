@@ -201,12 +201,12 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
   research.md §4). Observe it fail and report the failure output before T032 begins
 - [X] T032 [US1] Implement `app/validation/business_rules.rb` with the self-payment check folding
   case, and the stored-data rules left to the transaction
-- [ ] T033 [TEST] [US1] Write `spec/requests/transport_gate_spec.rb` asserting that a missing or
+- [X] T033 [TEST] [US1] Write `spec/requests/transport_gate_spec.rb` asserting that a missing or
   `text/plain` `Content-Type` is `415` before the body is touched, that a body over 4 MiB is `413`
   **without being read to its end**, and that an accepted request's raw bytes reach the controller
   unparsed and still binary-encoded (FR-009d, FR-009e, research.md §2). Observe it fail and report
   the failure output before T034 begins
-- [ ] T034 [US1] Implement `app/middleware/raw_body_gate.rb` and insert it directly beneath the
+- [X] T034 [US1] Implement `app/middleware/raw_body_gate.rb` and insert it directly beneath the
   correlation-id middleware in `config/application.rb`: content type, bounded chunked read with the
   4 MiB ceiling, raw bytes stored under an env key and never parsed, other paths passed through
 - [ ] T035 [TEST] [US1] Write `spec/integration/firm_locker_spec.rb` asserting that the lock is a

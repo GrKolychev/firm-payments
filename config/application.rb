@@ -42,6 +42,11 @@ module FirmPayments
                 after: :setup_main_autoloader,
                 before: :build_middleware_stack do |app|
       app.config.middleware.insert_before 0, CorrelationId
+
+      # Directly beneath it: the transport gate settles content type and size
+      # and captures the body as raw bytes, before anything else sees the
+      # request (research.md §2).
+      app.config.middleware.insert_after CorrelationId, RawBodyGate
     end
   end
 end
