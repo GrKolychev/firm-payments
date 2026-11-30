@@ -219,11 +219,11 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
   executed through `exec_query` with bind parameters, reading data-model.md `firms.id`,
   data-model.md `firms.uuid` and data-model.md `firms.balance_cents`. On the transaction path —
   never `[P]`
-- [ ] T037 [TEST] [US1] Write `spec/integration/balance_writer_spec.rb` asserting the debit and
+- [X] T037 [TEST] [US1] Write `spec/integration/balance_writer_spec.rb` asserting the debit and
   credit statements move exactly the cents given, as integers, through bind parameters, and that no
   code path in the file converts a balance to a float (data-model.md `firms.balance_cents`,
   Principle IV). Observe it fail and report the failure output before T038 begins
-- [ ] T038 [US1] Implement `app/persistence/balance_writer.rb` with the handwritten `UPDATE`
+- [X] T038 [US1] Implement `app/persistence/balance_writer.rb` with the handwritten `UPDATE`
   statements of research.md §8. On the transaction path — never `[P]`
 - [ ] T039 [TEST] [US1] Write `spec/integration/payment_writer_spec.rb` asserting one multi-row
   `INSERT` writes every payment of the request, that all rows share the one `batch_id`
