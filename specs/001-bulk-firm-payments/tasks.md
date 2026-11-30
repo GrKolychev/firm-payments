@@ -338,12 +338,12 @@ step.
   output before T057 begins
 - [X] T057 [US3] Make T056 green, or record the run's output as evidence and state that no code
   changed. On the transaction path — never `[P]`
-- [ ] T058 [TEST] [US3] Write `spec/concurrency/folded_duplicate_payee_spec.rb`: an accepted request
+- [X] T058 [TEST] [US3] Write `spec/concurrency/folded_duplicate_payee_spec.rb`: an accepted request
   naming one payee twice, in the same case and in different cases. Assert the firm's row is locked
   **once**, it is credited the sum of both payments, and two separate payment rows exist (US3
   scenario 7, US4 scenario 33, FR-016b, FR-001a — the rest of execution obligation 4). Observe it
   fail and report the failure output before T059 begins
-- [ ] T059 [US3] Fold case in the distinct lock set and the credit map of
+- [X] T059 [US3] Fold case in the distinct lock set and the credit map of
   `app/services/bulk_payment_service.rb`, so a payee named twice in different cases is one locked
   row and one summed credit (data-model.md, "Why the folding reaches past the index"). On the
   transaction path — never `[P]`
