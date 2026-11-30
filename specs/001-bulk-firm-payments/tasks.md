@@ -317,13 +317,13 @@ step.
   `app/persistence/firm_locker.rb` or its position as the transaction's first statement in
   `app/services/bulk_payment_service.rb`; if it passed, record the run's output as FR-016c evidence
   and state that no code changed. On the transaction path — never `[P]`
-- [ ] T052 [TEST] [US3] Write `spec/concurrency/mutual_payment_spec.rb`: A pays B while B pays A,
+- [X] T052 [TEST] [US3] Write `spec/concurrency/mutual_payment_spec.rb`: A pays B while B pays A,
   fired together — once with both payers funded, once with only one. Assert two `201`s in the first
   case, one `201` and one `422` in the second, and in both that **no deadlock error reaches any
   caller** and every balance equals its start minus what it paid plus what it received (US3
   scenarios 5–6, FR-016c). This is the central evidence for execution obligation 2. Observe the
   result and report the output before T053 begins
-- [ ] T053 [US3] Make T052 green, or record the run's output as the obligation-2 evidence and state
+- [X] T053 [US3] Make T052 green, or record the run's output as the obligation-2 evidence and state
   that no code changed. On the transaction path — never `[P]`
 - [ ] T054 [TEST] [US3] Write `spec/concurrency/reverse_order_overlap_spec.rb`: two payers whose
   payee lists overlap in opposite orders of each other. Assert both are answered, neither with a
