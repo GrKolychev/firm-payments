@@ -304,16 +304,16 @@ its first run, its paired task is discharged by **recording the run's output as 
 requires** and stating that no code changed — an absent failure is a finding here, not a skipped
 step.
 
-- [ ] T049 [US3] Configure the `:concurrency` profile in `spec/rails_helper.rb`: transactional
+- [X] T049 [US3] Configure the `:concurrency` profile in `spec/rails_helper.rb`: transactional
   fixtures off, real threads with independent connections, truncation between examples. This is
   harness configuration rather than behaviour, so it has no paired test — T050 is what proves it
   works. A shared wrapping transaction would make every example below prove nothing (research.md
   §11). Never `[P]`
-- [ ] T050 [TEST] [US3] Write `spec/concurrency/shared_payer_spec.rb`: a payer that can afford
+- [X] T050 [TEST] [US3] Write `spec/concurrency/shared_payer_spec.rb`: a payer that can afford
   either of two concurrent requests but not both. Assert exactly one `201`, one `422`, a final
   balance of zero, and never a negative balance (US3 scenario 1, SC-005). Observe the result and
   report the output before T051 begins
-- [ ] T051 [US3] Make T050 green: if it failed, correct the locking statement in
+- [X] T051 [US3] Make T050 green: if it failed, correct the locking statement in
   `app/persistence/firm_locker.rb` or its position as the transaction's first statement in
   `app/services/bulk_payment_service.rb`; if it passed, record the run's output as FR-016c evidence
   and state that no code changed. On the transaction path — never `[P]`

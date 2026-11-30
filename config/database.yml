@@ -23,4 +23,9 @@ development:
 
 test:
   <<: *default
+  # The concurrency suite runs real threads, each holding its own connection
+  # for the length of a transaction (T049, research.md §11). The default of 5
+  # would make threads queue for connections instead of overlapping, and an
+  # example that cannot overlap proves nothing.
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 16 } %>
   database: firm_payments_test
