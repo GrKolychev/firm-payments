@@ -488,7 +488,7 @@ carry the marker with no database write having been needed (quickstart.md scenar
 - [X] T085 [US5] Implement the indeterminate-outcome marker in
   `app/services/bulk_payment_service.rb` through `app/observability/structured_log.rb` and
   `app/observability/counters.rb` only
-- [ ] T086 [TEST] [US5] Write `spec/integration/safe_retry_spec.rb` forcing a failure that
+- [X] T086 [TEST] [US5] Write `spec/integration/safe_retry_spec.rb` forcing a failure that
   definitely wrote nothing — no connection obtainable, a definite rollback, and a firm's row held
   under `FOR UPDATE` by another transaction for longer than the `lock_timeout` T008 set — and
   asserting `503` rather than `500` in each case, with a log line saying a retry is safe. For the
@@ -496,7 +496,7 @@ carry the marker with no database write having been needed (quickstart.md scenar
   and that the branch taken in `app/services/outcome_classifier.rb` is the `PG::QueryCanceled` one
   (US5 scenario 4, FR-018b, research.md §9). Observe it fail and report the failure output before
   T087 begins
-- [ ] T087 [US5] Implement the `503` path in `app/controllers/bulk_payments_controller.rb` and its
+- [X] T087 [US5] Implement the `503` path in `app/controllers/bulk_payments_controller.rb` and its
   log line
 - [ ] T088 [TEST] [US5] Write `spec/integration/batch_atomicity_spec.rb` asserting that after an
   indeterminate outcome either every payment row of that request is present or none is — never part

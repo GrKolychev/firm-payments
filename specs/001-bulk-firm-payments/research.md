@@ -442,6 +442,19 @@ wait is therefore not a tuning choice but the precondition for FR-018b being ans
 two values buy is asserted by T086, where the endpoint and the classifier exist; T007 asserts only
 that they are in force on the application's own connection.
 
+**What execution found (T086): the row names the wrong class for a lock wait.**
+`PG::QueryCanceled` is what `statement_timeout` raises. A `lock_timeout` expiry raises
+`PG::LockNotAvailable`, wrapped by ActiveRecord as `LockWaitTimeout`, with the message
+"canceling statement due to lock timeout". Both were observed by execution: a row held under
+`FOR UPDATE` by another transaction produced `ActiveRecord::LockWaitTimeout` after 2.01 s, and a
+statement outliving `statement_timeout` produced `ActiveRecord::QueryCanceled`.
+
+The decision in this section is unaffected: neither class is matched by name anywhere, both fall to
+the commit-issued rule, and both are answered 503 before the commit and 500 during it. Only the
+class named in the table above is wrong, and it is the operator's to correct. The point the row was
+making — that a bounded wait is what makes the 503 branch reachable at all — is now demonstrated:
+the request was answered 503 after 2.01 s instead of parking forever.
+
 ---
 
 ## 10. The indeterminate-outcome marker, logging and counters
