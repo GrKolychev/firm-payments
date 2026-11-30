@@ -562,7 +562,7 @@ published contract against what the implementation was observed to return.
   commit which one moved and why. A status the implementation returns and the contract does not
   declare, or an error code the contract enumerates and no example ever produced, is a defect in one
   of the two
-- [ ] T095 Run `bundle exec rspec` in full inside the devcontainer and execute all fourteen
+- [X] T095 Run `bundle exec rspec` in full inside the devcontainer and execute all fourteen
   validation scenarios of quickstart.md. Nothing skipped, pending or quarantined — Principle I
   treats a skipped example as a subject that is not done. Report the summary line
 - [ ] T096 Record the discharge of each of the four execution obligations in the Constitution Check
