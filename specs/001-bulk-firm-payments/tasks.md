@@ -195,11 +195,11 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
 - [X] T030 [US1] Implement `app/validation/contract_validator.rb`, reporting the first fault in
   document order and only that one (research.md §4, FR-009a), and settling in full before any
   connection is checked out
-- [ ] T031 [TEST] [US1] Write `spec/unit/business_rules_spec.rb` asserting that a payee equal to the
+- [X] T031 [TEST] [US1] Write `spec/unit/business_rules_spec.rb` asserting that a payee equal to the
   payer denies the whole request with `422`, including when the two identifiers are the same UUID in
   different letter cases, and that this is decided without any stored data (FR-012, FR-001a,
   research.md §4). Observe it fail and report the failure output before T032 begins
-- [ ] T032 [US1] Implement `app/validation/business_rules.rb` with the self-payment check folding
+- [X] T032 [US1] Implement `app/validation/business_rules.rb` with the self-payment check folding
   case, and the stored-data rules left to the transaction
 - [ ] T033 [TEST] [US1] Write `spec/requests/transport_gate_spec.rb` asserting that a missing or
   `text/plain` `Content-Type` is `415` before the body is touched, that a body over 4 MiB is `413`
