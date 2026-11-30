@@ -659,3 +659,14 @@ documentation:
 
 The discharge of all four, naming the example and the run for each, is recorded in the Constitution
 Check of [`plan.md`](specs/001-bulk-firm-payments/plan.md).
+
+---
+
+## p.s.
+
+- I can say that result is good enough. I also used this challenge as a chance to test approach with
+  speckit. I'd say that result isn't production ready, however that was good opportunity to explore
+  new AI first development approach.
+
+- I spent approx 1.5 calendar days of work on it (around 12h). That amount of time comes from working with
+  not exactly my stack + new for me approach to AI development
