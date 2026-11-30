@@ -565,7 +565,7 @@ published contract against what the implementation was observed to return.
 - [X] T095 Run `bundle exec rspec` in full inside the devcontainer and execute all fourteen
   validation scenarios of quickstart.md. Nothing skipped, pending or quarantined — Principle I
   treats a skipped example as a subject that is not done. Report the summary line
-- [ ] T096 Record the discharge of each of the four execution obligations in the Constitution Check
+- [X] T096 Record the discharge of each of the four execution obligations in the Constitution Check
   of plan.md, naming for each the example that proved it and the run that passed: the FR-009g JSON
   corpus (T027 and T078), PostgreSQL lock-acquisition order (T052), the absence of a parser or
   decompressor in the assembled stack (T011), and case-insensitive identifier handling end to end

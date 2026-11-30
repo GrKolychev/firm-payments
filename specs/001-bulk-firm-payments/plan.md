@@ -105,6 +105,36 @@ documentation or recollection; each is a test that runs before the code dependin
 
 **No violations requiring justification.** The Complexity Tracking table below is empty.
 
+### Discharge of the four execution obligations (T096, recorded 2026-11-30)
+
+Each obligation left Phase 0 as "must be proven by execution before code depends on it" — a
+**CONDITIONAL** on Principle VI. All four are now discharged. Named below is the example that
+proved each and the run that passed, so a reader can re-run the evidence rather than trust this
+table. Every run was inside the devcontainer against the compose PostgreSQL 18 service.
+
+| # | Obligation | Proved by | Run |
+|---|---|---|---|
+| 1 | The whole of FR-009g's JSON corpus, executed against the running endpoint | `spec/unit/json_parse_behaviour_spec.rb` (T027), driving the **installed** json gem | 45 examples, 0 failures |
+| | | `spec/hostile/json_edge_cases_spec.rb` (T078), table-driven against the live endpoint | 88 examples, 0 failures |
+| 2 | PostgreSQL acquires row locks in the `ORDER BY` order of `SELECT … ORDER BY id FOR UPDATE`, under the plan the optimiser actually chooses | `spec/concurrency/mutual_payment_spec.rb` (T052) — A pays B while B pays A, real threads, independent connections | 12 examples, 0 failures |
+| 3 | The assembled middleware stack contains no body parser and no decompressor above the application | `spec/requests/middleware_stack_spec.rb` (T011), asserting against `Rails.application.middleware` and `ActionDispatch::Request.parameter_parsers` | 3 examples, 0 failures |
+| 4 | Case-insensitive identifier handling, end to end | `spec/integration/firms_schema_spec.rb` (T013) — the functional unique index refuses two firms differing only in case | 6 examples, 0 failures |
+| | | `spec/integration/firm_locker_spec.rb` (T035) — an upper-cased identifier reaches the firm it names, and folding governs the lock set | 18 examples, 0 failures |
+| | | `spec/concurrency/folded_duplicate_payee_spec.rb` (T058) — folding governs the credit map: one `UPDATE` carrying the sum, two payment rows | 22 examples, 0 failures |
+
+**Principle VI is therefore PASS unconditionally**, not PASS-with-obligations. Nothing in this
+feature now rests on a dependency or database semantic taken from documentation or recollection.
+
+Two points worth keeping visible. Obligation 1 is the reason the other three exist in the same
+form: the json gem's `allow_duplicate_key` default changed at 2.13 and changes again at 3.0, and
+its changelog says nothing about trailing data or invalid UTF-8 — `spec/unit/json_parse_behaviour_spec.rb`
+records the installed version as **json 3.2.0** by execution. And obligation 2 is load-bearing for
+FR-016a in a way no amount of reading settles: the deadlock-freedom argument is the lock order, so
+the mutual-payment example is the argument's only evidence.
+
+Whole-suite state at the time of this record: **933 examples, 0 failures**, nothing skipped,
+pending or quarantined (T095).
+
 ## Project Structure
 
 ### Documentation (this feature)
