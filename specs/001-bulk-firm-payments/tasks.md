@@ -400,19 +400,19 @@ and that no balance and no payment record changed (quickstart.md scenarios 5, 5a
   FR-004b, FR-013b). Observe it fail and report the failure output before T069 begins
 - [X] T069 [US4] Implement the per-request count limit and the per-payment amount limit in
   `app/validation/contract_validator.rb`
-- [ ] T070 [TEST] [US4] Write `spec/integration/unknown_firm_spec.rb` asserting that a
+- [X] T070 [TEST] [US4] Write `spec/integration/unknown_firm_spec.rb` asserting that a
   `payer_firm_uuid` naming no firm, and a single `payee_firm_uuid` naming no firm among otherwise
   valid payments, each deny the whole request with `422` and an empty body, persisting nothing (US4
   scenarios 4–5). Observe it fail and report the failure output before T071 begins
-- [ ] T071 [US4] Implement the row-count check on the locked set in
+- [X] T071 [US4] Implement the row-count check on the locked set in
   `app/services/bulk_payment_service.rb` — fewer rows than distinct folded identifiers means a firm
   does not exist (research.md §8). On the transaction path — never `[P]`
-- [ ] T072 [TEST] [US4] Write `spec/integration/payee_ceiling_spec.rb` seeding a payee one cent
+- [X] T072 [TEST] [US4] Write `spec/integration/payee_ceiling_spec.rb` seeding a payee one cent
   below the 64-bit maximum and crediting it two cents. Assert `422`, the reason logged as a
   storage-ceiling denial, nothing persisted, and **no database error** — a foreseeable condition must
   not reach the caller as an unknown outcome (US4 scenario 12, FR-013a, quickstart.md scenario 12).
   Observe it fail and report the failure output before T073 begins
-- [ ] T073 [US4] Implement the ceiling check in `app/services/bulk_payment_service.rb` in Ruby
+- [X] T073 [US4] Implement the ceiling check in `app/services/bulk_payment_service.rb` in Ruby
   against the balance read under the lock, before the `UPDATE` is issued, against data-model.md
   `firms.balance_cents`. On the transaction path — never `[P]`
 - [ ] T074 [TEST] [US4] Write `spec/requests/denial_indistinguishability_spec.rb` producing a denial
