@@ -29,6 +29,18 @@ module FirmPayments
     # parser is removed rather than wrapped. The controller never calls `params`.
     ActionDispatch::Request.parameter_parsers = {}
 
+    # FR-011 / SC-008. Rack::Runtime writes an `X-Runtime` header carrying the
+    # request's duration to six decimal places, and the five denial reasons take
+    # measurably different times — a self-payment is refused without touching
+    # the database, while an insufficient-funds denial first locks rows. Observed
+    # at 0.0016 against 0.0827 in one run. On an endpoint with no
+    # authentication that header is a probe channel for which firms exist and
+    # what they hold, so it is removed rather than tolerated.
+    #
+    # This does not make the timing itself unobservable — a caller owns its own
+    # clock — but the platform does not need to volunteer a precise measurement.
+    config.middleware.delete Rack::Runtime
+
     # At the very top of the stack, so every response carries the correlation
     # id — including the ones the framework generates (FR-019, research.md §2).
     #

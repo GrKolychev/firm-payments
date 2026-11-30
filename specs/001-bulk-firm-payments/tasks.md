@@ -415,14 +415,14 @@ and that no balance and no payment record changed (quickstart.md scenarios 5, 5a
 - [X] T073 [US4] Implement the ceiling check in `app/services/bulk_payment_service.rb` in Ruby
   against the balance read under the lock, before the `UPDATE` is issued, against data-model.md
   `firms.balance_cents`. On the transaction path — never `[P]`
-- [ ] T074 [TEST] [US4] Write `spec/requests/denial_indistinguishability_spec.rb` producing a denial
+- [X] T074 [TEST] [US4] Write `spec/requests/denial_indistinguishability_spec.rb` producing a denial
   from each of the five business-rule reasons — insufficient funds, unknown payer, unknown payee,
   self-payment, payee at the ceiling — and comparing the responses byte for byte, headers included,
   allowing only the correlation id to differ. Separately assert that a self-payment denial and every
   `400` lock **no row** and use no connection for a stored-data read (FR-011, SC-008, US4 scenarios
   8 and 28, quickstart.md scenario 7). Observe it fail and report the failure output before T075
   begins
-- [ ] T075 [US4] Make every denial identical at the boundary in
+- [X] T075 [US4] Make every denial identical at the boundary in
   `app/controllers/bulk_payments_controller.rb`, and move any check that reached for a connection
   earlier than its stage in research.md §4 permits
 - [ ] T076 [TEST] [US4] Write `spec/hostile/no_five_hundred_spec.rb` driving the whole FR-009c

@@ -19,7 +19,8 @@ class BulkPaymentsController < ActionController::API
 
     # Stage 4: the one business rule needing no stored data. Still no connection
     # has been checked out at this point.
-    return deny if BusinessRules.request_only_denial(validation.validated)
+    request_only_reason = BusinessRules.request_only_denial(validation.validated)
+    return deny_here(request_only_reason) if request_only_reason
 
     # Stage 5 and the writes, inside the one transaction.
     outcome = BulkPaymentService.call(
@@ -43,8 +44,25 @@ class BulkPaymentsController < ActionController::API
   # this endpoint, so any reason in a response would be readable by an
   # unauthenticated caller and would become a probe channel for which firms
   # exist and what they hold. The reason goes to the log and nowhere else.
+  #
+  # Used for a denial the service already recorded, so nothing is logged twice:
+  # research.md §10 allows one line per request, not two.
   def deny
     head :unprocessable_content
+  end
+
+  # A stage-4 denial never reaches the service, so this is the only place its
+  # reason can be recorded (FR-011a). There is no batch_id: none was generated,
+  # because no transaction was opened.
+  def deny_here(reason)
+    StructuredLog.emit(
+      correlation_id: request.env[CorrelationId::ENV_ID],
+      outcome: 'denied',
+      reason: reason.to_s
+    )
+    Counters.record(reason)
+
+    deny
   end
 
   # contracts/openapi.yaml `BadRequest`: exactly `error`, `field` and `rule`,
