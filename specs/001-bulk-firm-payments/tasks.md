@@ -471,13 +471,13 @@ thing, `503` means a retry is safe, and the marker is recorded while the databas
 **Independent Test**: force a failure at commit time, assert `500`, and assert the log and counter
 carry the marker with no database write having been needed (quickstart.md scenario 10).
 
-- [ ] T082 [TEST] [US5] Write `spec/unit/outcome_classifier_spec.rb` asserting the table of
+- [X] T082 [TEST] [US5] Write `spec/unit/outcome_classifier_spec.rb` asserting the table of
   research.md §9 exactly: no connection obtainable → `503`; a definite rollback, SQLSTATE 40001 or
   40P01, or any error before the commit was issued → `503`; any error once the commit has been
   issued and not definitively rolled back → `500`; and `PG::QueryCanceled` classified by the
   commit-issued flag on both sides of it. Observe it fail and report the failure output before T083
   begins
-- [ ] T083 [US5] Implement `app/services/outcome_classifier.rb` and the commit-issued flag in
+- [X] T083 [US5] Implement `app/services/outcome_classifier.rb` and the commit-issued flag in
   `app/services/bulk_payment_service.rb`, so the distinction lives in one place rather than in the
   shape of an exception message (FR-018, FR-018b). On the transaction path — never `[P]`
 - [ ] T084 [TEST] [US5] Write `spec/integration/indeterminate_outcome_spec.rb` forcing an ambiguous

@@ -21,6 +21,11 @@ class BulkPaymentService
   Outcome = Struct.new(:status, :reason, :batch_id) do
     def applied? = status == :applied
     def denied? = status == :denied
+    def indeterminate? = status == :indeterminate
+    def retry_safe? = status == :retry_safe
+
+    # True for the two outcomes that are failures rather than decisions.
+    def failed? = indeterminate? || retry_safe?
   end
 
   def self.call(validated, correlation_id:) = new(validated, correlation_id).call
@@ -33,6 +38,12 @@ class BulkPaymentService
     # otherwise, and should not.
     @correlation_id = correlation_id
 
+    # FR-018b. Set only once a commit that would *persist money* has been
+    # issued, which is the question FR-018b actually asks: 503 is permitted only
+    # where the platform establishes that nothing was written. A denial writes
+    # nothing, so a commit failure after one is still retry-safe.
+    @commit_issued = false
+
     # Generated here, one per request, never derived from and never collidable
     # with anything a caller sent (FR-018d). FR-018c's guarantee — one batch_id
     # identifies exactly one request — cannot hold for a value a caller controls.
@@ -42,8 +53,20 @@ class BulkPaymentService
   def call
     outcome = nil
 
-    ActiveRecord::Base.transaction do
-      outcome = apply
+    begin
+      ActiveRecord::Base.transaction do
+        outcome = apply
+
+        # The last thing in the block: the next thing ActiveRecord does is
+        # issue COMMIT, so an error arriving after this point is one the
+        # platform cannot resolve by itself.
+        @commit_issued = outcome.applied?
+      end
+    rescue StandardError => e
+      # One place decides 500 against 503 (research.md §9), from the flag rather
+      # than from the shape of the error.
+      return Outcome.new(OutcomeClassifier.classify(e, commit_issued: @commit_issued),
+                         nil, batch_id)
     end
 
     # Outside the transaction on purpose. The log and the counters never depend
@@ -56,7 +79,7 @@ class BulkPaymentService
 
   private
 
-  attr_reader :validated, :batch_id, :correlation_id
+  attr_reader :validated, :batch_id, :correlation_id, :commit_issued
 
   # research.md section 10: every request produces one line, carrying the
   # correlation id, the outcome, and - for an accepted request - the batch_id,

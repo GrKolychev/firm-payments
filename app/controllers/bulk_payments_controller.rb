@@ -28,7 +28,10 @@ class BulkPaymentsController < ActionController::API
       correlation_id: request.env[CorrelationId::ENV_ID]
     )
 
-    outcome.applied? ? accept : deny
+    return accept if outcome.applied?
+    return fail_with(outcome) if outcome.failed?
+
+    deny
   end
 
   private
@@ -63,6 +66,13 @@ class BulkPaymentsController < ActionController::API
     Counters.record(reason)
 
     deny
+  end
+
+  # FR-018, FR-018b. Both are empty-bodied, and which one it is was decided by
+  # OutcomeClassifier from the commit-issued flag — never here, and never from
+  # the shape of an exception.
+  def fail_with(outcome)
+    head OutcomeClassifier.status_for(outcome.status)
   end
 
   # contracts/openapi.yaml `BadRequest`: exactly `error`, `field` and `rule`,
