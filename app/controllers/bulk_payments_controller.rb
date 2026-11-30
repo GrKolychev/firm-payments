@@ -87,6 +87,21 @@ class BulkPaymentsController < ActionController::API
   # and, worse, would start disclosing the contents of requests the platform
   # refused.
   def refuse_as_malformed(fault)
+    # research.md §10 allows one log line per request, and FR-019 puts the
+    # correlation id on every line. A 400 is a request like any other, so it
+    # gets its line — without it, the one refusal class a caller can actually
+    # diagnose was the only one an operator could not.
+    #
+    # The error code is recorded as the reason. Unlike a denial reason this
+    # discloses nothing new: it is already in the response body, because what
+    # the contract defines is public.
+    StructuredLog.emit(
+      correlation_id: request.env[CorrelationId::ENV_ID],
+      outcome: 'rejected',
+      reason: fault.error
+    )
+    Counters.record(:"rejected_#{fault.error}")
+
     render json: fault.to_h, status: :bad_request
   end
 end

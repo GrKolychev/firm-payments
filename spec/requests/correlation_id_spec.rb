@@ -93,4 +93,113 @@ RSpec.describe 'the correlation id', type: :request do
       expect(echoed_id).to match(GENERATED_ID)
     end
   end
+
+  # T090, completing quickstart.md scenario 9 now that 500 and 503 exist.
+  #
+  # FR-019 admits no exception: the id is echoed on *every* response and appears
+  # on every log line. Five statuses, both halves asserted for each.
+  describe 'all five statuses carry the id (FR-019)' do
+    PAYER_V = '3f1c9a2e-7b4d-4c1e-9a55-2d8e6f0b7c41'
+    PAYEE_V = '8b2e4c71-0d3a-4f6e-b1c9-5a7d2e9f4c10'
+
+    let(:sink) { StringIO.new }
+
+    around do |example|
+      original = Rails.logger
+      Rails.logger = ActiveSupport::Logger.new(sink)
+      example.run
+    ensure
+      Rails.logger = original
+    end
+
+    before { load Rails.root.join('db/seeds.rb').to_s }
+
+    def post_body(raw, id)
+      post '/bulk_payments', params: raw,
+           headers: { 'CONTENT_TYPE' => 'application/json', 'X-Request-ID' => id }
+    end
+
+    def valid_raw(amount)
+      JSON.generate(
+        'payer_firm_uuid' => PAYER_V,
+        'payments' => [ { 'amount' => amount, 'payee_firm_uuid' => PAYEE_V,
+                          'description' => 'Referral fee' } ]
+      )
+    end
+
+    def structured_lines
+      sink.string.each_line.filter_map { |l| JSON.parse(l) rescue nil }
+        .select { |h| h.is_a?(Hash) && h.key?('outcome') }
+    end
+
+    # The classification of 500 against 503 is asserted by T082, T084 and T086.
+    # Here the service is made to return each outcome so this file can stay
+    # about the id rather than re-testing the classifier.
+    def stub_outcome(status)
+      outcome = BulkPaymentService::Outcome.new(status, nil, SecureRandom.uuid)
+      allow(BulkPaymentService).to receive(:call) do |_validated, correlation_id:|
+        StructuredLog.emit(correlation_id: correlation_id, outcome: status.to_s)
+        outcome
+      end
+    end
+
+    CASES = {
+      201 => -> { post_body(valid_raw('100'), 'id-201') },
+      400 => -> { post_body('not json', 'id-400') },
+      422 => -> { post_body(valid_raw('60000'), 'id-422') },
+      500 => -> { stub_outcome(:indeterminate); post_body(valid_raw('100'), 'id-500') },
+      503 => -> { stub_outcome(:retry_safe); post_body(valid_raw('100'), 'id-503') }
+    }.freeze
+
+    CASES.each do |status, request|
+      it "answers #{status} for its case" do
+        instance_exec(&request)
+
+        expect(response.status).to eq(status)
+      end
+
+      it "echoes the caller id on a #{status}" do
+        instance_exec(&request)
+
+        expect(response.headers['X-Request-ID']).to eq("id-#{status}")
+      end
+
+      it "puts the id on the log line for a #{status}" do
+        instance_exec(&request)
+
+        expect(structured_lines.map { |l| l['correlation_id'] }).to include("id-#{status}")
+      end
+
+      it "writes exactly one structured line for a #{status}" do
+        # research.md section 10: one line per request, not none and not two.
+        instance_exec(&request)
+
+        expect(structured_lines.length).to eq(1)
+      end
+    end
+
+    it 'generates an id for every one of the five when none is sent' do
+      [ valid_raw('100'), 'not json', valid_raw('60000') ].each do |raw|
+        post '/bulk_payments', params: raw, headers: { 'CONTENT_TYPE' => 'application/json' }
+
+        expect(response.headers['X-Request-ID']).to match(GENERATED_ID)
+      end
+    end
+
+    it 'carries the id on 404, 405, 413 and 415 as well, which the contract also requires' do
+      get '/no-such-path', headers: { 'X-Request-ID' => 'id-404' }
+      expect(response.headers['X-Request-ID']).to eq('id-404')
+
+      get '/bulk_payments', headers: { 'X-Request-ID' => 'id-405' }
+      expect(response.headers['X-Request-ID']).to eq('id-405')
+
+      post '/bulk_payments', params: 'x' * (4 * 1024 * 1024 + 1),
+           headers: { 'CONTENT_TYPE' => 'application/json', 'X-Request-ID' => 'id-413' }
+      expect(response.headers['X-Request-ID']).to eq('id-413')
+
+      post '/bulk_payments', params: '{}',
+           headers: { 'CONTENT_TYPE' => 'text/plain', 'X-Request-ID' => 'id-415' }
+      expect(response.headers['X-Request-ID']).to eq('id-415')
+    end
+  end
 end

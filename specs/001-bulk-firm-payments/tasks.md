@@ -498,19 +498,19 @@ carry the marker with no database write having been needed (quickstart.md scenar
   T087 begins
 - [X] T087 [US5] Implement the `503` path in `app/controllers/bulk_payments_controller.rb` and its
   log line
-- [ ] T088 [TEST] [US5] Write `spec/integration/batch_atomicity_spec.rb` asserting that after an
+- [X] T088 [TEST] [US5] Write `spec/integration/batch_atomicity_spec.rb` asserting that after an
   indeterminate outcome either every payment row of that request is present or none is — never part
   — and that the rows present are found together by their shared `batch_id` (US5 scenario 5, FR-014,
   FR-018c, data-model.md `payments.batch_id`). Observe it fail and report the failure output before
   T089 begins
-- [ ] T089 [US5] Correct whatever the example found in `app/services/bulk_payment_service.rb`, so
+- [X] T089 [US5] Correct whatever the example found in `app/services/bulk_payment_service.rb`, so
   the transaction boundary makes the partial state unreachable. On the transaction path — never
   `[P]`
-- [ ] T090 [TEST] [US5] Extend `spec/requests/correlation_id_spec.rb` to assert the id is echoed on
+- [X] T090 [TEST] [US5] Extend `spec/requests/correlation_id_spec.rb` to assert the id is echoed on
   **all five** of `201`, `400`, `422`, `500` and `503`, and appears on the log lines for each —
   completing quickstart.md scenario 9 now that `500` and `503` exist (FR-019). Observe it fail and
   report the failure output before T091 begins
-- [ ] T091 [US5] Close whichever of the five statuses was not carrying the id, in
+- [X] T091 [US5] Close whichever of the five statuses was not carrying the id, in
   `app/middleware/correlation_id.rb`
 
 **Checkpoint**: all five stories work. `500` is reserved for the one thing it means.
