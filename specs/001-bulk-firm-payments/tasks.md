@@ -225,12 +225,12 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
   Principle IV). Observe it fail and report the failure output before T038 begins
 - [X] T038 [US1] Implement `app/persistence/balance_writer.rb` with the handwritten `UPDATE`
   statements of research.md §8. On the transaction path — never `[P]`
-- [ ] T039 [TEST] [US1] Write `spec/integration/payment_writer_spec.rb` asserting one multi-row
+- [X] T039 [TEST] [US1] Write `spec/integration/payment_writer_spec.rb` asserting one multi-row
   `INSERT` writes every payment of the request, that all rows share the one `batch_id`
   (data-model.md `payments.batch_id`), and that data-model.md `payments.description` is stored
   byte-for-byte as submitted — including surrounding spaces, which are never trimmed (US4 scenario
   20, FR-002b). Observe it fail and report the failure output before T040 begins
-- [ ] T040 [US1] Implement `app/persistence/payment_writer.rb` with the handwritten multi-row
+- [X] T040 [US1] Implement `app/persistence/payment_writer.rb` with the handwritten multi-row
   `INSERT` of research.md §8, binding data-model.md `payments.payer_firm_id`, data-model.md
   `payments.payee_firm_id`, data-model.md `payments.amount_cents`, data-model.md
   `payments.description` and data-model.md `payments.batch_id`. Bind parameters are
