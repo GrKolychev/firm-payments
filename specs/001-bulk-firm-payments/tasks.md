@@ -369,12 +369,12 @@ and that no balance and no payment record changed (quickstart.md scenarios 5, 5a
 - [X] T061 [US4] Add the `405` route and the `404` catch-all to `config/routes.rb` and implement
   `app/controllers/errors_controller.rb`, leaving path knowledge in the routing table rather than
   duplicating it into the gate (research.md §2)
-- [ ] T062 [TEST] [US4] Write `spec/requests/bad_request_body_spec.rb` asserting that every `400`
+- [X] T062 [TEST] [US4] Write `spec/requests/bad_request_body_spec.rb` asserting that every `400`
   carries an error code from the twelve contracts/openapi.yaml enumerates, the failing field's path
   in the form `payments[3].amount`, and the rule broken — and that the submitted value is **not**
   echoed back (FR-009a, SC-011, quickstart.md scenario 8). Observe it fail and report the failure
   output before T063 begins
-- [ ] T063 [US4] Map `app/validation/fault.rb` onto the `BadRequest` body of
+- [X] T063 [US4] Map `app/validation/fault.rb` onto the `BadRequest` body of
   contracts/openapi.yaml in `app/controllers/bulk_payments_controller.rb`
 - [ ] T064 [TEST] [US4] Write `spec/requests/unknown_field_and_empty_list_spec.rb` asserting that a
   field the contract does not define — at the root and inside a payment — is `400` with

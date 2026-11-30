@@ -47,10 +47,18 @@ class BulkPaymentsController < ActionController::API
     head :unprocessable_content
   end
 
-  # The error code, field path and rule of contracts/openapi.yaml's BadRequest
-  # are mapped onto the body at T063. Until then the status is right and the
-  # body is empty.
-  def refuse_as_malformed(_fault)
-    head :bad_request
+  # contracts/openapi.yaml `BadRequest`: exactly `error`, `field` and `rule`,
+  # and nothing else.
+  #
+  # This is the one refusal that names the problem, and it may do so because
+  # what the contract defines is public — naming a mismatch against it discloses
+  # nothing about stored data, which is the test FR-009a sets for a 400.
+  #
+  # `fault.to_h` carries the code, the path and the rule in prose. It never
+  # carries the submitted value: an echo would put caller input back on the wire
+  # and, worse, would start disclosing the contents of requests the platform
+  # refused.
+  def refuse_as_malformed(fault)
+    render json: fault.to_h, status: :bad_request
   end
 end
