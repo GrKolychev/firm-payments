@@ -246,12 +246,12 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
   `ActiveRecord::Base.transaction` appears (Principle V), building the folded lock set and the
   folded credit map and calling the three persistence objects in the order of research.md §8. On
   the transaction path — never `[P]`
-- [ ] T043 [TEST] [US1] Write `spec/integration/sample_request_spec.rb` submitting the sample
+- [X] T043 [TEST] [US1] Write `spec/integration/sample_request_spec.rb` submitting the sample
   request of `docs/challenge.md` through the real endpoint and asserting `201` with an empty body,
   the correlation id echoed, balances 3,674,875 / 170,075 / 1,405,050 cents, and three payment rows
   with the right payer, payee, amount and description sharing one `batch_id` — quickstart.md
   scenario 1 and SC-002. Observe it fail and report the failure output before T044 begins
-- [ ] T044 [US1] Implement `config/routes.rb` with `POST /bulk_payments` and
+- [X] T044 [US1] Implement `config/routes.rb` with `POST /bulk_payments` and
   `app/controllers/bulk_payments_controller.rb`, reading the raw bytes from the env key and never
   calling `params`, returning `201` with an empty body on acceptance (FR-008, FR-011)
 

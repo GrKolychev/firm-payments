@@ -1,0 +1,53 @@
+# FR-008, FR-011. The transport end of the five ordered stages of
+# research.md section 4.
+#
+# Stage 1 was settled above this controller, by RawBodyGate: by the time an
+# action runs, the content type and the 4 MiB ceiling have already been
+# answered. What remains is stages 2 to 5, in order, and the first that produces
+# an answer is the response.
+#
+# This controller never calls `params`. The parameter registry is empty
+# (config/application.rb), so parsing is impossible rather than merely avoided,
+# and the body is read as the raw bytes the gate captured.
+class BulkPaymentsController < ActionController::API
+  def create
+    read = DocumentReader.read(request.env[RawBodyGate::ENV_RAW_BODY])
+    return refuse_as_malformed(read.fault) unless read.ok?
+
+    validation = ContractValidator.validate(read.document)
+    return refuse_as_malformed(validation.fault) unless validation.ok?
+
+    # Stage 4: the one business rule needing no stored data. Still no connection
+    # has been checked out at this point.
+    return deny if BusinessRules.request_only_denial(validation.validated)
+
+    # Stage 5 and the writes, inside the one transaction.
+    outcome = BulkPaymentService.call(validation.validated)
+
+    outcome.applied? ? accept : deny
+  end
+
+  private
+
+  # FR-008, FR-011. An empty acknowledgement: no batch_id, no firms.id, no
+  # payments.id, no count of rows written. The route from a caller's report back
+  # to its rows is the log, not the response.
+  def accept
+    head :created
+  end
+
+  # FR-011. Bare, always, whatever the reason. There is no authentication on
+  # this endpoint, so any reason in a response would be readable by an
+  # unauthenticated caller and would become a probe channel for which firms
+  # exist and what they hold. The reason goes to the log and nowhere else.
+  def deny
+    head :unprocessable_content
+  end
+
+  # The error code, field path and rule of contracts/openapi.yaml's BadRequest
+  # are mapped onto the body at T063. Until then the status is right and the
+  # body is empty.
+  def refuse_as_malformed(_fault)
+    head :bad_request
+  end
+end
