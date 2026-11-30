@@ -209,13 +209,13 @@ sharing one `batch_id` (quickstart.md scenario 1, SC-002).
 - [X] T034 [US1] Implement `app/middleware/raw_body_gate.rb` and insert it directly beneath the
   correlation-id middleware in `config/application.rb`: content type, bounded chunked read with the
   4 MiB ceiling, raw bytes stored under an env key and never parsed, other paths passed through
-- [ ] T035 [TEST] [US1] Write `spec/integration/firm_locker_spec.rb` asserting that the lock is a
+- [X] T035 [TEST] [US1] Write `spec/integration/firm_locker_spec.rb` asserting that the lock is a
   single `SELECT id, uuid, balance_cents FROM firms WHERE lower(uuid) = ANY($1) ORDER BY id FOR
   UPDATE`, that it is the **first** statement of the transaction, that the identifier set is the
   distinct folded set of payer plus payees, and that an upper-cased identifier reaches the firm it
   names rather than being reported unknown — part of execution obligation 4 (FR-016a, FR-016b,
   FR-001a, research.md §6, §8). Observe it fail and report the failure output before T036 begins
-- [ ] T036 [US1] Implement `app/persistence/firm_locker.rb` as that one handwritten statement,
+- [X] T036 [US1] Implement `app/persistence/firm_locker.rb` as that one handwritten statement,
   executed through `exec_query` with bind parameters, reading data-model.md `firms.id`,
   data-model.md `firms.uuid` and data-model.md `firms.balance_cents`. On the transaction path —
   never `[P]`
