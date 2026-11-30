@@ -555,7 +555,7 @@ published contract against what the implementation was observed to return.
   emitted by any path contains any part of a description, including one carrying a newline —
   FR-002d, asserted rather than reviewed, because a caller-controlled newline in a log line is a
   forged log entry
-- [ ] T094 Reconcile `contracts/openapi.yaml` against the statuses the implementation was **observed
+- [X] T094 Reconcile `contracts/openapi.yaml` against the statuses the implementation was **observed
   to return**: collect every status the suite actually produced, compare against the nine responses
   the document declares (`201`, `400`, `404`, `405`, `413`, `415`, `422`, `500`, `503`) and the
   twelve `BadRequest` error codes it enumerates, and amend whichever side is wrong — stating in the
