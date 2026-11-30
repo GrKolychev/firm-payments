@@ -269,12 +269,12 @@ indistinguishable from its prior state.
 then compare every balance and the whole `payments` table against a snapshot taken before
 (quickstart.md scenario 3).
 
-- [ ] T045 [TEST] [US2] Write `spec/integration/insufficient_funds_spec.rb` asserting `422` with an
+- [X] T045 [TEST] [US2] Write `spec/integration/insufficient_funds_spec.rb` asserting `422` with an
   empty body for a payer one cent short, that a request whose payer could afford its first payment
   but not all of them leaves **not even the affordable one**, and that a full before/after snapshot
   of balances and `payments` is identical (US2 scenarios 1–3, SC-004). Observe it fail and report
   the failure output before T046 begins
-- [ ] T046 [US2] Add the funds comparison to `app/services/bulk_payment_service.rb` against the
+- [X] T046 [US2] Add the funds comparison to `app/services/bulk_payment_service.rb` against the
   balance read from the locked set — never by an earlier unlocked read (FR-005, FR-006, FR-016a) —
   and return `422` with an empty body from `app/controllers/bulk_payments_controller.rb`. On the
   transaction path — never `[P]`
