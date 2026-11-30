@@ -522,7 +522,7 @@ carry the marker with no database write having been needed (quickstart.md scenar
 **Purpose**: the obligations the specification places outside the code, and a reconciliation of the
 published contract against what the implementation was observed to return.
 
-- [ ] T092 [P] Write `README.md` covering everything FR-020 requires and everything Principle III
+- [X] T092 [P] Write `README.md` covering everything FR-020 requires and everything Principle III
   requires:
   - **every schema departure from `docs/challenge.md`, with why each exists**: the added
     `payments.batch_id` column (FR-018c), and the widening of `firms.balance_cents` and
@@ -551,7 +551,7 @@ published contract against what the implementation was observed to return.
     only the first fault in document order, leaving 404 and 405 to routing, not normalizing stored
     identifiers, the JSON-lines log format, the `PG::QueryCanceled` classification, and transactional
     fixtures being off for the concurrency suite
-- [ ] T093 [P] Write `spec/integration/no_description_in_logs_spec.rb` asserting that no log line
+- [X] T093 [P] Write `spec/integration/no_description_in_logs_spec.rb` asserting that no log line
   emitted by any path contains any part of a description, including one carrying a newline —
   FR-002d, asserted rather than reviewed, because a caller-controlled newline in a log line is a
   forged log entry
